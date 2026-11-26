@@ -5,7 +5,7 @@ SCHEDULES = """
                (SELECT SUM(seats) FROM tickets WHERE schedule_id = s.id), 0
            ) AS remaining_seats,
            CASE WHEN s.bus_id IS NOT NULL THEN 'bus' ELSE 'train' END AS vehicle_type,
-           r.is_active, v.status
+           r.is_active, v.status, p.amount AS base_fare, p.per_km
     FROM schedules s
     JOIN stations fs ON fs.id = s.from_station_id
     JOIN stations ds ON ds.id = s.destination_station_id
@@ -13,6 +13,11 @@ SCHEDULES = """
     LEFT JOIN buses b ON b.id = s.bus_id
     LEFT JOIN trains t ON t.id = s.train_id
     JOIN vehicles v ON v.id = COALESCE(b.vehicle_id, t.vehicle_id)
+    LEFT JOIN prices p ON p.id = (
+        SELECT id FROM prices
+        WHERE vehicle_type = CASE WHEN s.bus_id IS NOT NULL THEN 'bus' ELSE 'train' END
+        ORDER BY id DESC LIMIT 1
+    )
 """
 AVAILABLE = "r.is_active = 1 AND v.status = 'active' AND s.departure_time > datetime('now', 'localtime')"
 

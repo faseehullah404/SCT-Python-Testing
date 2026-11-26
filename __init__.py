@@ -1,9 +1,11 @@
 import os
 import secrets
+import sqlite3
 from pathlib import Path
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, render_template, request, session
 from markupsafe import Markup
+from werkzeug.exceptions import HTTPException
 
 from .data.db import close_db
 from .presentation import cli, views
@@ -23,6 +25,26 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+
+    @app.errorhandler(sqlite3.OperationalError)
+    def database_error(error):
+        app.logger.exception("Database operation failed")
+        message = str(error).lower()
+        if "readonly" in message or "unable to open" in message:
+            detail = "The database folder needs write permission. Restart Flask from your own PowerShell window in the project folder."
+        elif "locked" in message:
+            detail = "The database is busy. Please wait a moment and submit the form again."
+        elif "no such table" in message:
+            detail = "Initialize the database with the init-db command in the README, then reload this page."
+        else:
+            detail = "The database operation could not finish. Please check the server log and try again."
+        return render_template("error.html", code=503, title="Database unavailable", detail=detail), 503
+
+    @app.errorhandler(HTTPException)
+    def request_error(error):
+        return render_template(
+            "error.html", code=error.code, title=error.name, detail=error.description
+        ), error.code
 
     @app.before_request
     def validate_csrf():

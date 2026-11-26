@@ -109,6 +109,15 @@ def find_route(db, route_id):
     return db.execute("SELECT * FROM routes WHERE id = ?", (route_id,)).fetchone()
 
 
+def route_has_different_schedule(db, route_id, start_station_id, end_station_id):
+    return db.execute(
+        """SELECT 1 FROM schedules
+           WHERE route_id = ? AND (from_station_id <> ? OR destination_station_id <> ?)
+           LIMIT 1""",
+        (route_id, start_station_id, end_station_id),
+    ).fetchone() is not None
+
+
 def has_overbooked_schedule(db):
     return db.execute(
         """SELECT 1 FROM schedules s

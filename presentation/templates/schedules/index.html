@@ -46,10 +46,21 @@
                             <div class="text-muted small">Departure</div>
                             <div class="fw-semibold">{{ schedule['departure_time'] }}</div>
                         </div>
-                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                        <div class="mt-3">
+                            {% if schedule['fare_per_seat'] is not none %}
+                                Fare per seat {{ schedule['fare_per_seat'] }} PKR
+                            {% else %}
+                                Fare unavailable
+                            {% endif %}
+                        </div>
+                        <div class="mt-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
                             <span class="badge badge-soft">Type: {{ schedule['vehicle_type'] }}</span>
                             <span class="badge badge-soft">Remaining: {{ schedule['remaining_seats'] }}</span>
-                            <a class="btn btn-outline-dark nav-pill" href="{{ url_for('web.book', schedule_id=schedule['id']) }}">Book</a>
+                            {% if schedule['remaining_seats'] > 0 and schedule['fare_per_seat'] is not none %}
+                                <a class="btn btn-outline-dark nav-pill" href="{{ url_for('web.book', schedule_id=schedule['id']) }}">Book</a>
+                            {% elif schedule['remaining_seats'] <= 0 %}
+                                <span class="text-muted">Sold out</span>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -57,7 +68,7 @@
         {% else %}
             <div class="col-12">
                 <div class="card card-glow p-4 text-center">
-                    <p class="mb-0 text-muted">No schedules created yet.</p>
+                    <p class="mb-0 text-muted">No upcoming schedules match your search.</p>
                 </div>
             </div>
         {% endif %}

@@ -64,6 +64,8 @@ def logout():
 def schedules():
     search = request.args.get("q", "").strip()
     vehicle_type = request.args.get("vehicle_type", "")
+    if vehicle_type not in {"", "bus", "train"}:
+        vehicle_type = ""
     return render_template(
         "schedules/index.html", search=search, vehicle_type=vehicle_type,
         schedules=bookings.list_schedules(get_db(), vehicle_type, search),
@@ -112,6 +114,8 @@ def my_tickets():
             )
         except ValueError as error:
             flash(str(error), "danger")
+        except sqlite3.IntegrityError:
+            flash("Unable to change this ticket. Reload the page and try again.", "danger")
         else:
             flash("Ticket updated." if form_text("action") == "update_ticket" else "Ticket cancelled.",
                   "success")

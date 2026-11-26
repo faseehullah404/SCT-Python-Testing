@@ -43,10 +43,10 @@
                         </div>
                         <div class="mt-4 d-flex gap-2">
                             <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editTicketModal{{ ticket['id'] }}">Edit</button>
-                            <form method="post" action="{{ url_for('web.my_tickets') }}" class="d-inline" onsubmit="return confirm('Delete this ticket?');">{{ csrf_field() }}
+                            <form method="post" action="{{ url_for('web.my_tickets') }}" class="d-inline" onsubmit="return confirm('Cancel this ticket?');">{{ csrf_field() }}
                                 <input type="hidden" name="action" value="delete_ticket">
                                 <input type="hidden" name="id" value="{{ ticket['id'] }}">
-                                <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel ticket</button>
                             </form>
                         </div>
                     </div>
@@ -64,8 +64,8 @@
                                     <input type="hidden" name="action" value="update_ticket">
                                     <input type="hidden" name="id" value="{{ ticket['id'] }}">
                                     <div class="mb-3">
-                                        <label class="form-label">Seats</label>
-                                        <input type="number" name="seats" class="form-control" min="1" value="{{ ticket['seats'] }}" required>
+                                        <label class="form-label" for="ticket-seats-{{ ticket['id'] }}">Seats</label>
+                                        <input type="number" id="ticket-seats-{{ ticket['id'] }}" name="seats" class="form-control" min="1" value="{{ ticket['seats'] }}" required>
                                     </div>
                                     <p class="text-muted mb-0">Price will be recalculated based on current pricing.</p>
                                 </div>

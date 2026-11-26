@@ -27,6 +27,12 @@ ACTION_ALIASES = {"assign_bus": "add_bus_assignment", "assign_train": "add_train
                   "set_price": "add_price"}
 INTEGERS = {"year", "capacity", "experience_years", "is_active", "order_no"}
 DECIMALS = {"amount", "per_km", "distance_km"}
+CHOICES = {
+    "status": {"active", "inactive"},
+    "bus_type": {"ac", "non_ac"},
+    "train_type": {"economy", "luxury"},
+    "vehicle_type": {"bus", "train"},
+}
 
 
 def dashboard_data(db):
@@ -40,15 +46,24 @@ def field_value(form, field, entity):
     value = form.get(field, "").strip()
     if not value:
         raise ValueError(f"Enter a value for {field.replace('_', ' ')}.")
+    if field in CHOICES and value not in CHOICES[field]:
+        raise ValueError(f"Select a valid {field.replace('_', ' ')}.")
     if field in INTEGERS or field.endswith("_id"):
-        number = int(value)
-        if number < 0 or number > 2_147_483_647:
-            raise ValueError("Enter a valid whole number.")
+        try:
+            number = int(value)
+        except ValueError:
+            raise ValueError(f"Enter a whole number for {field.replace('_', ' ')}.") from None
+        minimum = 0 if field in {"experience_years", "is_active"} else 1
+        maximum = {"year": 9999, "is_active": 1}.get(field, 2_147_483_647)
+        if not minimum <= number <= maximum:
+            raise ValueError(f"{field.replace('_', ' ').capitalize()} must be between {minimum} and {maximum}.")
         return number
     if field in DECIMALS:
         number = float(value)
         if not isfinite(number) or not 0 <= number <= 99_999_999.99:
             raise ValueError("Enter a valid nonnegative number.")
+        if field == "distance_km" and number == 0:
+            raise ValueError("Distance must be greater than zero.")
         return number
     if field in {"departure_time", "arrival_time"}:
         parsed = datetime.fromisoformat(value)
@@ -73,9 +88,18 @@ def save_record(db, form):
                 raise ValueError("Select a bus or train.")
             values = [field_value(form, field, entity) for field in fields]
             if entity == "schedule":
+                if values[4] <= values[3]:
+                    raise ValueError("Arrival must be after departure.")
                 route = repository.find_route(db, values[-1])
                 if not route or (route["start_station_id"], route["end_station_id"]) != (values[2], values[5]):
                     raise ValueError("The schedule stations must match the route.")
+            if entity == "route":
+                if values[0] == values[1]:
+                    raise ValueError("Choose different start and end stations.")
+                if verb == "update" and repository.route_has_different_schedule(
+                    db, form.get("id"), values[0], values[1]
+                ):
+                    raise ValueError("This route has schedules with different stations. Create a new route for the new journey.")
             if verb == "add":
                 affected = repository.insert_record(db, table, fields, values)
             else:

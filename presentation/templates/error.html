@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-5">
+    <div class="card card-glow p-4">
+        <h1 class="section-title">{{ title }}</h1>
+        <p role="alert">{{ detail }}</p>
+        <a class="btn btn-dark align-self-start" href="{{ url_for('web.home') }}">Back to home</a>
+    </div>
+</section>
+{% endblock %}

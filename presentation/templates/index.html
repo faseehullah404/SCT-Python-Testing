@@ -74,7 +74,7 @@
                         <div class="small text-muted">No account needed</div>
                     </div>
                     <div class="px-3 py-2 rounded-4" style="background: var(--sct-mist);">
-                        <strong>Secure checkout</strong>
+                        <strong>Seat reservations</strong>
                         <div class="small text-muted">Fair, transparent fares</div>
                     </div>
                 </div>
@@ -117,7 +117,13 @@
                         </div>
                         <div class="mt-3 d-flex justify-content-between">
                             <span class="badge badge-soft">Distance: {{ schedule['distance_km'] }} km</span>
-                            <a class="btn btn-sm btn-dark nav-pill" href="{{ url_for('web.book', schedule_id=schedule['id']) }}">Book</a>
+                            {% if schedule['remaining_seats'] > 0 and schedule['fare_per_seat'] is not none %}
+                                <a class="btn btn-sm btn-dark nav-pill" href="{{ url_for('web.book', schedule_id=schedule['id']) }}">Book</a>
+                            {% elif schedule['remaining_seats'] <= 0 %}
+                                <span class="text-muted">Sold out</span>
+                            {% else %}
+                                <span class="text-muted">Fare unavailable</span>
+                            {% endif %}
                         </div>
                     </div>
                 </div>

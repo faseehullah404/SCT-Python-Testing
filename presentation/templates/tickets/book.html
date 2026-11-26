@@ -8,36 +8,37 @@
                 <p class="text-muted">Choose a schedule and complete your booking in minutes.</p>
                 <form method="post" action="{{ url_for('web.book') }}">{{ csrf_field() }}
                     <div class="mb-3">
-                        <label class="form-label">Schedule</label>
-                        <select name="schedule_id" class="form-select" required>
+                        <label class="form-label" for="schedule-id">Schedule</label>
+                        <select id="schedule-id" name="schedule_id" class="form-select" required>
                             <option value="">Select schedule</option>
                             {% for schedule in schedules %}
-                                <option value="{{ schedule['id'] }}" {{ 'selected' if schedule['id'] == selected_schedule else '' }} {{ 'disabled' if (schedule['remaining_seats'] <= 0) else '' }}>
-                                    {{ schedule['from_station'] ~ ' to ' ~ schedule['destination_station'] ~ ' | ' ~ schedule['departure_time'] ~ ' | Remaining: ' ~ schedule['remaining_seats'] }}
+                                <option value="{{ schedule['id'] }}" {{ 'selected' if schedule['id'] == selected_schedule else '' }} {{ 'disabled' if (schedule['remaining_seats'] <= 0 or schedule['fare_per_seat'] is none) else '' }}>
+                                    {{ schedule['vehicle_type']|title }} | {{ schedule['from_station'] ~ ' to ' ~ schedule['destination_station'] ~ ' | ' ~ schedule['departure_time'] ~ ' | Remaining: ' ~ schedule['remaining_seats'] }}
+                                    | {% if schedule['fare_per_seat'] is not none %}{{ schedule['fare_per_seat'] }} PKR per seat{% else %}Fare unavailable{% endif %}
                                 </option>
                             {% endfor %}
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Number of seats</label>
-                        <input type="number" name="seats" class="form-control" min="1" required>
+                        <label class="form-label" for="seats">Number of seats</label>
+                        <input type="number" id="seats" name="seats" class="form-control" min="1" value="{{ request.form.get('seats', '1') }}" required>
                     </div>
 
                     {% if not session.get('user_id') and not session.get('guest_user_id') %}
                         <div class="border rounded-4 p-3 mb-3">
                             <h5 class="mb-3">Guest details</h5>
                             <div class="mb-3">
-                                <label class="form-label">Full name</label>
-                                <input type="text" name="guest_name" class="form-control" required>
+                                <label class="form-label" for="guest-name">Full name</label>
+                                <input type="text" id="guest-name" name="guest_name" class="form-control" autocomplete="name" value="{{ request.form.get('guest_name', '') }}" required>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Phone</label>
-                                <input type="text" name="guest_phone" class="form-control" required>
+                                <label class="form-label" for="guest-phone">Phone</label>
+                                <input type="tel" id="guest-phone" name="guest_phone" class="form-control" autocomplete="tel" value="{{ request.form.get('guest_phone', '') }}" required>
                             </div>
                             <div class="mb-0">
-                                <label class="form-label">Email (optional)</label>
-                                <input type="email" name="guest_email" class="form-control">
+                                <label class="form-label" for="guest-email">Email (optional)</label>
+                                <input type="email" id="guest-email" name="guest_email" class="form-control" autocomplete="email" value="{{ request.form.get('guest_email', '') }}">
                             </div>
                         </div>
                     {% elif session.get('user_id') %}
@@ -46,7 +47,11 @@
                         <div class="alert alert-info">Booking under your current guest profile.</div>
                     {% endif %}
 
-                    <button class="btn btn-warning nav-pill w-100" type="submit">Confirm booking</button>
+                    {% if schedules %}
+                        <button class="btn btn-warning nav-pill w-100" type="submit">Confirm booking</button>
+                    {% else %}
+                        <p role="status">No upcoming schedules are available. Please check again later.</p>
+                    {% endif %}
                 </form>
             </div>
         </div>

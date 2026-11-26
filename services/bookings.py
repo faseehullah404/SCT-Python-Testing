@@ -1,13 +1,22 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from uuid import uuid4
-
 
 from ..data import booking_repository as repository, user_repository
 from ..data.db import write_transaction
+from .accounts import valid_email
 
 
 def list_schedules(db, vehicle_type="", search="", limit=-1):
-    return repository.list_schedules(db, vehicle_type, search, limit)
+    schedules = []
+    for row in repository.list_schedules(db, vehicle_type, search, limit):
+        schedule = dict(row)
+        schedule["fare_per_seat"] = None
+        if row["base_fare"] is not None:
+            schedule["fare_per_seat"] = calculate_fare(
+                row["base_fare"], row["per_km"], row["distance_km"], 1
+            )
+        schedules.append(schedule)
+    return schedules
 
 
 def list_tickets(db, user_id, limit=-1):
@@ -15,14 +24,24 @@ def list_tickets(db, user_id, limit=-1):
 
 
 def calculate_fare(base, per_km, distance, seats):
-    base, per_km, distance = (Decimal(str(value)) for value in (base, per_km, distance))
-    return ((base + per_km * distance) * seats).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    if type(seats) is not int or seats < 1:
+        raise ValueError("Enter a valid number of seats.")
+    try:
+        amounts = [Decimal(str(value)) for value in (base, per_km, distance)]
+        if any(not amount.is_finite() or amount < 0 for amount in amounts):
+            raise ValueError("Fare amounts and distance must be finite, nonnegative numbers.")
+        base, per_km, distance = amounts
+        return ((base + per_km * distance) * seats).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+    except InvalidOperation as error:
+        raise ValueError("The fare values are invalid or too large.") from error
 
 
 def ticket_price(db, schedule_id, seats, held_seats=0):
-    if seats is None or seats < 1:
+    if type(schedule_id) is not int or not 0 < schedule_id <= 9_223_372_036_854_775_807:
+        raise ValueError("Select a valid schedule.")
+    if type(seats) is not int or seats < 1:
         raise ValueError("Enter a valid number of seats.")
     schedule = repository.find_available_schedule(db, schedule_id)
     if schedule is None:
@@ -36,8 +55,14 @@ def ticket_price(db, schedule_id, seats, held_seats=0):
 
 
 def book_ticket(db, schedule_id, seats, user_id, guest, make_code=None):
-    if user_id is None and (not guest[0] or not guest[1]):
-        raise ValueError("Guest name and phone are required.")
+    if user_id is None:
+        guest = tuple(value.strip() for value in guest)
+        if not guest[0] or not guest[1]:
+            raise ValueError("Guest name and phone are required.")
+        if guest[2] and not valid_email(guest[2]):
+            raise ValueError("Enter a valid guest email.")
+        if len(guest[0]) > 120 or len(guest[1]) > 30 or len(guest[2]) > 180:
+            raise ValueError("Use at most 120 characters for name, 30 for phone, and 180 for email.")
     with write_transaction(db):
         price = ticket_price(db, schedule_id, seats)
         if user_id is None:
@@ -48,6 +73,8 @@ def book_ticket(db, schedule_id, seats, user_id, guest, make_code=None):
 
 
 def change_ticket(db, user_id, ticket_id, action, seats):
+    if type(ticket_id) is not int or not 0 < ticket_id <= 9_223_372_036_854_775_807:
+        raise ValueError("Select a valid ticket.")
     with write_transaction(db):
         ticket = repository.find_owned_ticket(db, ticket_id, user_id)
         if ticket is None:
