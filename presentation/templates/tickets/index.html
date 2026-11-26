@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="section-title">My tickets</h2>
+            <p class="text-muted mb-0">Your recent bookings and departure details.</p>
+        </div>
+        <a class="btn btn-dark nav-pill" href="{{ url_for('web.book') }}">Book another ticket</a>
+    </div>
+
+    <div class="row g-4">
+        {% if tickets %}
+            {% for ticket in tickets %}
+                <div class="col-lg-6">
+                    <div class="card card-glow p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small">Ticket code</div>
+                                <div class="fw-semibold">{{ ticket['ticket_code'] }}</div>
+                            </div>
+                            <span class="badge badge-soft">Fare: {{ '%.2f'|format(ticket['price']) }} PKR</span>
+                        </div>
+                        <div class="mt-3">
+                            <div class="text-muted small">Seats</div>
+                            <div class="fw-semibold">{{ ticket['seats'] }}</div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="text-muted small">Route</div>
+                            <div class="fw-semibold">
+                                {{ ticket['from_station'] }} to {{ ticket['destination_station'] }}
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-between">
+                            <div>
+                                <div class="text-muted small">Departure</div>
+                                <div class="fw-semibold">{{ ticket['departure_time'] }}</div>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Booked</div>
+                                <div class="fw-semibold">{{ ticket['created_at'] }}</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editTicketModal{{ ticket['id'] }}">Edit</button>
+                            <form method="post" action="{{ url_for('web.my_tickets') }}" class="d-inline" onsubmit="return confirm('Delete this ticket?');">{{ csrf_field() }}
+                                <input type="hidden" name="action" value="delete_ticket">
+                                <input type="hidden" name="id" value="{{ ticket['id'] }}">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="editTicketModal{{ ticket['id'] }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" action="{{ url_for('web.my_tickets') }}">{{ csrf_field() }}
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Edit ticket</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="action" value="update_ticket">
+                                    <input type="hidden" name="id" value="{{ ticket['id'] }}">
+                                    <div class="mb-3">
+                                        <label class="form-label">Seats</label>
+                                        <input type="number" name="seats" class="form-control" min="1" value="{{ ticket['seats'] }}" required>
+                                    </div>
+                                    <p class="text-muted mb-0">Price will be recalculated based on current pricing.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-dark">Save changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card card-glow p-4 text-center">
+                    <p class="mb-0 text-muted">No tickets booked yet.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

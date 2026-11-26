@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Transport</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --sct-ink: #1c2b2f;
+            --sct-teal: #0f6f6d;
+            --sct-amber: #f2a154;
+            --sct-cream: #fff7ec;
+            --sct-mist: #e7f2f0;
+        }
+        body{
+            font-family: 'Manrope', sans-serif;
+            background: radial-gradient(circle at top, #fdf6e8 0%, #f7faf9 55%, #e9f1f1 100%);
+            color: var(--sct-ink);
+        }
+        .brand-title{
+            font-family: 'Fraunces', serif;
+            letter-spacing: 0.5px;
+        }
+        .nav-pill{
+            border-radius: 999px;
+            padding: 0.4rem 1rem;
+        }
+        .hero{
+            background: linear-gradient(120deg, rgba(15,111,109,0.95) 0%, rgba(24,40,50,0.92) 55%, rgba(242,161,84,0.85) 100%),
+                url('{{ url_for('static', filename='pexels-cais-14212023.jpg') }}') center/cover no-repeat;
+            color: white;
+            border-radius: 28px;
+        }
+        .card-glow{
+            background: white;
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(17, 35, 35, 0.08);
+        }
+        .section-title{
+            font-family: 'Fraunces', serif;
+        }
+        .badge-soft{
+            background: rgba(15,111,109,0.12);
+            color: var(--sct-teal);
+            font-weight: 600;
+        }
+        .footer{
+            background: #142126;
+            color: #f6f7f7;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#142126;">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('web.home') }}">
+            <i class="bi bi-train-front-fill"></i>
+            <span class="brand-title">SCT Transit</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('web.schedules') }}">Schedules</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('web.book') }}">Book Ticket</a></li>
+                {% if session.get('user_role') == 'admin' %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('web.admin') }}">Admin</a></li>
+                {% endif %}
+                {% if session.get('user_name') or session.get('guest_user_id') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('web.my_tickets') }}">My Tickets</a></li>
+                    <li class="nav-item"><span class="text-white-50">Hi, {{ session.get('user_name') or 'Guest' }}</span></li>
+                    <li class="nav-item"><form method="post" action="{{ url_for('web.logout') }}">{{ csrf_field() }}<button class="btn btn-outline-light nav-pill">Logout</button></form></li>
+                {% else %}
+                    <li class="nav-item"><a class="btn btn-outline-light nav-pill" href="{{ url_for('web.login') }}">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-warning nav-pill" href="{{ url_for('web.signup') }}">Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="container mt-3"><div class="alert alert-{{ category }}" role="alert">{{ message }}</div></div>
+{% endfor %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-1">Smart City Transport (c) 2026</p>
+        <small class="text-white-50">Reliable city journeys with buses and trains.</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

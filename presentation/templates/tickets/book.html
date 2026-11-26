@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-glow p-4">
+                <h2 class="section-title mb-3">Book a ticket</h2>
+                <p class="text-muted">Choose a schedule and complete your booking in minutes.</p>
+                <form method="post" action="{{ url_for('web.book') }}">{{ csrf_field() }}
+                    <div class="mb-3">
+                        <label class="form-label">Schedule</label>
+                        <select name="schedule_id" class="form-select" required>
+                            <option value="">Select schedule</option>
+                            {% for schedule in schedules %}
+                                <option value="{{ schedule['id'] }}" {{ 'selected' if schedule['id'] == selected_schedule else '' }} {{ 'disabled' if (schedule['remaining_seats'] <= 0) else '' }}>
+                                    {{ schedule['from_station'] ~ ' to ' ~ schedule['destination_station'] ~ ' | ' ~ schedule['departure_time'] ~ ' | Remaining: ' ~ schedule['remaining_seats'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Number of seats</label>
+                        <input type="number" name="seats" class="form-control" min="1" required>
+                    </div>
+
+                    {% if not session.get('user_id') and not session.get('guest_user_id') %}
+                        <div class="border rounded-4 p-3 mb-3">
+                            <h5 class="mb-3">Guest details</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Full name</label>
+                                <input type="text" name="guest_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="guest_phone" class="form-control" required>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Email (optional)</label>
+                                <input type="email" name="guest_email" class="form-control">
+                            </div>
+                        </div>
+                    {% elif session.get('user_id') %}
+                        <div class="alert alert-info">Booking as {{ session['user_name'] }}.</div>
+                    {% else %}
+                        <div class="alert alert-info">Booking under your current guest profile.</div>
+                    {% endif %}
+
+                    <button class="btn btn-warning nav-pill w-100" type="submit">Confirm booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

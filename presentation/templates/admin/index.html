@@ -1,0 +1,1777 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .admin-shell{
+        background: linear-gradient(135deg, rgba(15,111,109,0.08), rgba(242,161,84,0.08));
+        border-radius: 24px;
+        padding: 1.5rem;
+    }
+    .admin-sidebar{
+        background: #142126;
+        color: #f6f7f7;
+        border-radius: 20px;
+        padding: 1.5rem;
+        position: sticky;
+        top: 1.5rem;
+    }
+    .admin-sidebar a{
+        color: #f6f7f7;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+    }
+    .admin-sidebar a:hover{
+        background: rgba(255,255,255,0.08);
+    }
+    .admin-sidebar .section-label{
+        color: rgba(255,255,255,0.6);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 1.25rem;
+    }
+    .admin-content .section-card{
+        scroll-margin-top: 2rem;
+    }
+    .admin-content .row > [class*="col-lg-"]{
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+</style>
+
+<section class="container-fluid py-5">
+    <div class="admin-shell">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <aside class="admin-sidebar">
+                    <div class="mb-4">
+                        <div class="section-title h4 mb-1 text-white">Admin Dashboard</div>
+                        <small class="text-white-50">Control center for SCT</small>
+                    </div>
+                    <div class="section-label">Operations</div>
+                    <a href="#vehicles" class="admin-tab" data-target="vehicles"><i class="bi bi-truck"></i> Vehicles</a>
+                    <a href="#fleet" class="admin-tab" data-target="fleet"><i class="bi bi-bus-front"></i> Bus / Train</a>
+                    <a href="#drivers" class="admin-tab" data-target="drivers"><i class="bi bi-person-badge"></i> Drivers</a>
+                    <a href="#assignments" class="admin-tab" data-target="assignments"><i class="bi bi-diagram-3"></i> Assignments</a>
+                    <a href="#stations" class="admin-tab" data-target="stations"><i class="bi bi-geo"></i> Stations & Stops</a>
+                    <a href="#routes" class="admin-tab" data-target="routes"><i class="bi bi-signpost-2"></i> Routes</a>
+                    <a href="#schedules" class="admin-tab" data-target="schedules"><i class="bi bi-calendar3"></i> Schedules</a>
+                    <div class="section-label">Quick links</div>
+                    <a href="{{ url_for('web.schedules') }}"><i class="bi bi-list"></i> Public schedules</a>
+                    <a href="{{ url_for('web.home') }}"><i class="bi bi-house"></i> Back to site</a>
+                </aside>
+            </div>
+            <div class="col-lg-9 admin-content">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="section-title">Admin control center</h2>
+                        <p class="text-muted mb-0">Manage fleet, routes, schedules, and pricing in one place.</p>
+                    </div>
+                    <span class="badge badge-soft">Admin access</span>
+                </div>
+
+                <div class="row g-4">
+            <div class="col-lg-6 section-card admin-panel" id="vehicles" data-panel="vehicles">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Add vehicle</h5>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_vehicle">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Manufacture</label>
+                            <input type="text" name="manufacture" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Year</label>
+                            <input type="number" name="year" class="form-control" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark nav-pill mt-3" type="submit">Save vehicle</button>
+                </form>
+                <div class="mt-4">
+                    <h6 class="text-muted">Existing vehicles</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Manufacture</th>
+                                    <th>Year</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if vehicles %}
+                                    {% for vehicle in vehicles %}
+                                        <tr>
+                                            <td>{{ vehicle['id'] }}</td>
+                                            <td>{{ vehicle['manufacture'] }}</td>
+                                            <td>{{ vehicle['year'] }}</td>
+                                            <td>{{ vehicle['status'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editVehicleModal{{ vehicle['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this vehicle?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_vehicle">
+                                                    <input type="hidden" name="id" value="{{ vehicle['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted">No vehicles added yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if vehicles %}
+                        {% for vehicle in vehicles %}
+                            <div class="modal fade" id="editVehicleModal{{ vehicle['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit vehicle</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_vehicle">
+                                                <input type="hidden" name="id" value="{{ vehicle['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Status</label>
+                                                    <select name="status" class="form-select">
+                                                        <option value="active" {{ 'selected' if vehicle['status'] == 'active' else '' }}>Active</option>
+                                                        <option value="inactive" {{ 'selected' if vehicle['status'] == 'inactive' else '' }}>Inactive</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Manufacture</label>
+                                                    <input type="text" name="manufacture" class="form-control" value="{{ vehicle['manufacture'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Year</label>
+                                                    <input type="number" name="year" class="form-control" value="{{ vehicle['year'] }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 section-card admin-panel" id="fleet" data-panel="fleet">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Add bus / train</h5>
+                <form method="post" action="{{ url_for('web.admin') }}" class="mb-3">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_bus">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Bus type</label>
+                            <select name="bus_type" class="form-select">
+                                <option value="ac">AC</option>
+                                <option value="non_ac">Non AC</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bus no</label>
+                            <input type="text" name="bus_no" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Capacity</label>
+                            <input type="number" name="capacity" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle</label>
+                            <select name="vehicle_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for vehicle in vehicles %}
+                                    <option value="{{ vehicle['id'] }}">
+                                        #{{ vehicle['id'] }} - {{ vehicle['manufacture'] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Add bus</button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_train">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Train type</label>
+                            <select name="train_type" class="form-select">
+                                <option value="luxury">Luxury</option>
+                                <option value="economy">Economy</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Train number</label>
+                            <input type="text" name="train_number" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Capacity</label>
+                            <input type="number" name="capacity" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle</label>
+                            <select name="vehicle_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for vehicle in vehicles %}
+                                    <option value="{{ vehicle['id'] }}">
+                                        #{{ vehicle['id'] }} - {{ vehicle['manufacture'] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Add train</button>
+                </form>
+                <div class="mt-4">
+                    <h6 class="text-muted">Existing buses</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Bus no</th>
+                                    <th>Type</th>
+                                    <th>Vehicle</th>
+                                    <th>Capacity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if buses %}
+                                    {% for bus in buses %}
+                                        <tr>
+                                            <td>{{ bus['id'] }}</td>
+                                            <td>{{ bus['bus_no'] }}</td>
+                                            <td>{{ bus['bus_type'] }}</td>
+                                            <td>{{ bus['manufacture'] }}</td>
+                                            <td>{{ bus['capacity'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editBusModal{{ bus['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this bus?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_bus">
+                                                    <input type="hidden" name="id" value="{{ bus['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-muted">No buses added yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if buses %}
+                        {% for bus in buses %}
+                            <div class="modal fade" id="editBusModal{{ bus['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit bus</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_bus">
+                                                <input type="hidden" name="id" value="{{ bus['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Bus type</label>
+                                                    <select name="bus_type" class="form-select">
+                                                        <option value="ac" {{ 'selected' if bus['bus_type'] == 'ac' else '' }}>AC</option>
+                                                        <option value="non_ac" {{ 'selected' if bus['bus_type'] == 'non_ac' else '' }}>Non AC</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Bus no</label>
+                                                    <input type="text" name="bus_no" class="form-control" value="{{ bus['bus_no'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Capacity</label>
+                                                    <input type="number" name="capacity" class="form-control" value="{{ bus['capacity'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Vehicle</label>
+                                                    <select name="vehicle_id" class="form-select" required>
+                                                        {% for vehicle in vehicles %}
+                                                            <option value="{{ vehicle['id'] }}" {{ 'selected' if vehicle['id'] == bus['vehicle_id'] else '' }}>
+                                                                #{{ vehicle['id'] }} - {{ vehicle['manufacture'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="mt-4">
+                    <h6 class="text-muted">Existing trains</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Train no</th>
+                                    <th>Type</th>
+                                    <th>Vehicle</th>
+                                    <th>Capacity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if trains %}
+                                    {% for train in trains %}
+                                        <tr>
+                                            <td>{{ train['id'] }}</td>
+                                            <td>{{ train['train_number'] }}</td>
+                                            <td>{{ train['train_type'] }}</td>
+                                            <td>{{ train['manufacture'] }}</td>
+                                            <td>{{ train['capacity'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editTrainModal{{ train['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this train?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_train">
+                                                    <input type="hidden" name="id" value="{{ train['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-muted">No trains added yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if trains %}
+                        {% for train in trains %}
+                            <div class="modal fade" id="editTrainModal{{ train['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit train</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_train">
+                                                <input type="hidden" name="id" value="{{ train['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Train type</label>
+                                                    <select name="train_type" class="form-select">
+                                                        <option value="luxury" {{ 'selected' if train['train_type'] == 'luxury' else '' }}>Luxury</option>
+                                                        <option value="economy" {{ 'selected' if train['train_type'] == 'economy' else '' }}>Economy</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Train number</label>
+                                                    <input type="text" name="train_number" class="form-control" value="{{ train['train_number'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Capacity</label>
+                                                    <input type="number" name="capacity" class="form-control" value="{{ train['capacity'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Vehicle</label>
+                                                    <select name="vehicle_id" class="form-select" required>
+                                                        {% for vehicle in vehicles %}
+                                                            <option value="{{ vehicle['id'] }}" {{ 'selected' if vehicle['id'] == train['vehicle_id'] else '' }}>
+                                                                #{{ vehicle['id'] }} - {{ vehicle['manufacture'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 section-card admin-panel" id="drivers" data-panel="drivers">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Add drivers</h5>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_driver">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Experience (years)</label>
+                            <input type="number" name="experience_years" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Driver name</label>
+                            <input type="text" name="dname" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark nav-pill mt-3" type="submit">Save driver</button>
+                </form>
+                <div class="row g-3 mt-3">
+                    <div class="col-md-6">
+                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                            <input type="hidden" name="action" value="add_bus_driver">
+                            <label class="form-label">Bus licence</label>
+                            <input type="text" name="bus_licence" class="form-control" required>
+                            <label class="form-label mt-2">Driver</label>
+                            <select name="driver_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for driver in drivers %}
+                                    <option value="{{ driver['id'] }}">{{ driver['dname'] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Assign bus driver</button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                            <input type="hidden" name="action" value="add_train_driver">
+                            <label class="form-label">Train licence</label>
+                            <input type="text" name="train_licence" class="form-control" required>
+                            <label class="form-label mt-2">Driver</label>
+                            <select name="driver_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for driver in drivers %}
+                                    <option value="{{ driver['id'] }}">{{ driver['dname'] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Assign train driver</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h6 class="text-muted">Existing drivers</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if drivers %}
+                                    {% for driver in drivers %}
+                                        <tr>
+                                            <td>{{ driver['id'] }}</td>
+                                            <td>{{ driver['dname'] }}</td>
+                                            <td>{{ driver['phone'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editDriverModal{{ driver['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this driver?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_driver">
+                                                    <input type="hidden" name="id" value="{{ driver['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-muted">No drivers added yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if drivers %}
+                        {% for driver in drivers %}
+                            <div class="modal fade" id="editDriverModal{{ driver['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit driver</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_driver">
+                                                <input type="hidden" name="id" value="{{ driver['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Experience (years)</label>
+                                                    <input type="number" name="experience_years" class="form-control" value="{{ driver['experience_years'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Driver name</label>
+                                                    <input type="text" name="dname" class="form-control" value="{{ driver['dname'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Phone</label>
+                                                    <input type="text" name="phone" class="form-control" value="{{ driver['phone'] }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="row g-3 mt-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Bus driver licenses</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Licence</th>
+                                            <th>Driver</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if busDrivers %}
+                                            {% for busDriver in busDrivers %}
+                                                <tr>
+                                                    <td>{{ busDriver['id'] }}</td>
+                                                    <td>{{ busDriver['bus_licence'] }}</td>
+                                                    <td>{{ busDriver['dname'] }}</td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editBusDriverModal{{ busDriver['id'] }}">Edit</button>
+                                                        <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this bus driver license?');">{{ csrf_field() }}
+                                                            <input type="hidden" name="action" value="delete_bus_driver">
+                                                            <input type="hidden" name="id" value="{{ busDriver['id'] }}">
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="4" class="text-muted">No bus drivers yet.</td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if busDrivers %}
+                                {% for busDriver in busDrivers %}
+                                    <div class="modal fade" id="editBusDriverModal{{ busDriver['id'] }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Edit bus driver license</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="action" value="update_bus_driver">
+                                                        <input type="hidden" name="id" value="{{ busDriver['id'] }}">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Bus licence</label>
+                                                            <input type="text" name="bus_licence" class="form-control" value="{{ busDriver['bus_licence'] }}" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Driver</label>
+                                                            <select name="driver_id" class="form-select" required>
+                                                                {% for driver in drivers %}
+                                                                    <option value="{{ driver['id'] }}" {{ 'selected' if driver['id'] == busDriver['driver_id'] else '' }}>
+                                                                        {{ driver['dname'] }}
+                                                                    </option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-dark">Save changes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Train driver licenses</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Licence</th>
+                                            <th>Driver</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if trainDrivers %}
+                                            {% for trainDriver in trainDrivers %}
+                                                <tr>
+                                                    <td>{{ trainDriver['id'] }}</td>
+                                                    <td>{{ trainDriver['train_licence'] }}</td>
+                                                    <td>{{ trainDriver['dname'] }}</td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editTrainDriverModal{{ trainDriver['id'] }}">Edit</button>
+                                                        <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this train driver license?');">{{ csrf_field() }}
+                                                            <input type="hidden" name="action" value="delete_train_driver">
+                                                            <input type="hidden" name="id" value="{{ trainDriver['id'] }}">
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="4" class="text-muted">No train drivers yet.</td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if trainDrivers %}
+                                {% for trainDriver in trainDrivers %}
+                                    <div class="modal fade" id="editTrainDriverModal{{ trainDriver['id'] }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Edit train driver license</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="action" value="update_train_driver">
+                                                        <input type="hidden" name="id" value="{{ trainDriver['id'] }}">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Train licence</label>
+                                                            <input type="text" name="train_licence" class="form-control" value="{{ trainDriver['train_licence'] }}" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Driver</label>
+                                                            <select name="driver_id" class="form-select" required>
+                                                                {% for driver in drivers %}
+                                                                    <option value="{{ driver['id'] }}" {{ 'selected' if driver['id'] == trainDriver['driver_id'] else '' }}>
+                                                                        {{ driver['dname'] }}
+                                                                    </option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-dark">Save changes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 section-card admin-panel" id="assignments" data-panel="assignments">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Assign drivers & pricing</h5>
+                <form method="post" action="{{ url_for('web.admin') }}" class="mb-4">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="assign_bus">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Bus</label>
+                            <select name="bus_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for bus in buses %}
+                                    <option value="{{ bus['id'] }}">#{{ bus['id'] }} - {{ bus['bus_no'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Driver</label>
+                            <select name="driver_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for driver in drivers %}
+                                    <option value="{{ driver['id'] }}">{{ driver['dname'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Assign bus driver</button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin') }}" class="mb-4">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="assign_train">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Train</label>
+                            <select name="train_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for train in trains %}
+                                    <option value="{{ train['id'] }}">#{{ train['id'] }} - {{ train['train_number'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Driver</label>
+                            <select name="driver_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for driver in drivers %}
+                                    <option value="{{ driver['id'] }}">{{ driver['dname'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Assign train driver</button>
+                </form>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Bus assignments</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Bus</th>
+                                        <th>Driver</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if busAssignments %}
+                                        {% for assignment in busAssignments %}
+                                            <tr>
+                                                <td>{{ assignment['id'] }}</td>
+                                                <td>{{ assignment['bus_no'] }}</td>
+                                                <td>{{ assignment['dname'] }}</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editBusAssignModal{{ assignment['id'] }}">Edit</button>
+                                                    <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this bus assignment?');">{{ csrf_field() }}
+                                                        <input type="hidden" name="action" value="delete_bus_assignment">
+                                                        <input type="hidden" name="id" value="{{ assignment['id'] }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                        <td colspan="4" class="text-muted">No bus assignments yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if busAssignments %}
+                            {% for assignment in busAssignments %}
+                                <div class="modal fade" id="editBusAssignModal{{ assignment['id'] }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit bus assignment</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update_bus_assignment">
+                                                    <input type="hidden" name="id" value="{{ assignment['id'] }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Bus</label>
+                                                        <select name="bus_id" class="form-select" required>
+                                                            {% for bus in buses %}
+                                                                <option value="{{ bus['id'] }}" {{ 'selected' if bus['id'] == assignment['bus_id'] else '' }}>
+                                                                    #{{ bus['id'] }} - {{ bus['bus_no'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Driver</label>
+                                                        <select name="driver_id" class="form-select" required>
+                                                            {% for driver in drivers %}
+                                                                <option value="{{ driver['id'] }}" {{ 'selected' if driver['id'] == assignment['driver_id'] else '' }}>
+                                                                    {{ driver['dname'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-dark">Save changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Train assignments</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Train</th>
+                                        <th>Driver</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if trainAssignments %}
+                                        {% for assignment in trainAssignments %}
+                                            <tr>
+                                                <td>{{ assignment['id'] }}</td>
+                                                <td>{{ assignment['train_number'] }}</td>
+                                                <td>{{ assignment['dname'] }}</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editTrainAssignModal{{ assignment['id'] }}">Edit</button>
+                                                    <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this train assignment?');">{{ csrf_field() }}
+                                                        <input type="hidden" name="action" value="delete_train_assignment">
+                                                        <input type="hidden" name="id" value="{{ assignment['id'] }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                        <td colspan="4" class="text-muted">No train assignments yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if trainAssignments %}
+                            {% for assignment in trainAssignments %}
+                                <div class="modal fade" id="editTrainAssignModal{{ assignment['id'] }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit train assignment</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update_train_assignment">
+                                                    <input type="hidden" name="id" value="{{ assignment['id'] }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Train</label>
+                                                        <select name="train_id" class="form-select" required>
+                                                            {% for train in trains %}
+                                                                <option value="{{ train['id'] }}" {{ 'selected' if train['id'] == assignment['train_id'] else '' }}>
+                                                                    #{{ train['id'] }} - {{ train['train_number'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Driver</label>
+                                                        <select name="driver_id" class="form-select" required>
+                                                            {% for driver in drivers %}
+                                                                <option value="{{ driver['id'] }}" {{ 'selected' if driver['id'] == assignment['driver_id'] else '' }}>
+                                                                    {{ driver['dname'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-dark">Save changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="set_price">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Base amount</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Per km</label>
+                            <input type="number" step="0.01" name="per_km" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle type</label>
+                            <select name="vehicle_type" class="form-select">
+                                <option value="bus">Bus</option>
+                                <option value="train">Train</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark nav-pill mt-3" type="submit">Save price</button>
+                </form>
+                <div class="mt-4">
+                    <h6 class="text-muted">Pricing rules</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Vehicle</th>
+                                    <th>Base</th>
+                                    <th>Per km</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if prices %}
+                                    {% for price in prices %}
+                                        <tr>
+                                            <td>{{ price['id'] }}</td>
+                                            <td>{{ price['vehicle_type'] }}</td>
+                                            <td>{{ price['amount'] }}</td>
+                                            <td>{{ price['per_km'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editPriceModal{{ price['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this price rule?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_price">
+                                                    <input type="hidden" name="id" value="{{ price['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted">No pricing rules yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if prices %}
+                        {% for price in prices %}
+                            <div class="modal fade" id="editPriceModal{{ price['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit price</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_price">
+                                                <input type="hidden" name="id" value="{{ price['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Base amount</label>
+                                                    <input type="number" step="0.01" name="amount" class="form-control" value="{{ price['amount'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Per km</label>
+                                                    <input type="number" step="0.01" name="per_km" class="form-control" value="{{ price['per_km'] }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Vehicle type</label>
+                                                    <select name="vehicle_type" class="form-select">
+                                                        <option value="bus" {{ 'selected' if price['vehicle_type'] == 'bus' else '' }}>Bus</option>
+                                                        <option value="train" {{ 'selected' if price['vehicle_type'] == 'train' else '' }}>Train</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 section-card admin-panel" id="stations" data-panel="stations">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Stations & stops</h5>
+                <form method="post" action="{{ url_for('web.admin') }}" class="mb-4">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_station">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Station code</label>
+                            <input type="text" name="station_code" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Add station</button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_stop">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Stop name</label>
+                            <input type="text" name="stop_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stop location</label>
+                            <input type="text" name="stop_location" class="form-control" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Add stop</button>
+                </form>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Stations</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>City</th>
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if stations %}
+                                        {% for station in stations %}
+                                            <tr>
+                                                <td>{{ station['id'] }}</td>
+                                                <td>{{ station['city'] }}</td>
+                                                <td>{{ station['station_code'] }}</td>
+                                                <td>{{ station['name'] }}</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editStationModal{{ station['id'] }}">Edit</button>
+                                                    <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this station?');">{{ csrf_field() }}
+                                                        <input type="hidden" name="action" value="delete_station">
+                                                        <input type="hidden" name="id" value="{{ station['id'] }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                        <td colspan="5" class="text-muted">No stations added yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if stations %}
+                            {% for station in stations %}
+                                <div class="modal fade" id="editStationModal{{ station['id'] }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit station</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update_station">
+                                                    <input type="hidden" name="id" value="{{ station['id'] }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">City</label>
+                                                        <input type="text" name="city" class="form-control" value="{{ station['city'] }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Station code</label>
+                                                        <input type="text" name="station_code" class="form-control" value="{{ station['station_code'] }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Name</label>
+                                                        <input type="text" name="name" class="form-control" value="{{ station['name'] }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-dark">Save changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Stops</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if stops %}
+                                        {% for stop in stops %}
+                                            <tr>
+                                                <td>{{ stop['id'] }}</td>
+                                                <td>{{ stop['stop_name'] }}</td>
+                                                <td>{{ stop['stop_location'] }}</td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editStopModal{{ stop['id'] }}">Edit</button>
+                                                    <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this stop?');">{{ csrf_field() }}
+                                                        <input type="hidden" name="action" value="delete_stop">
+                                                        <input type="hidden" name="id" value="{{ stop['id'] }}">
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                        <td colspan="4" class="text-muted">No stops added yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if stops %}
+                            {% for stop in stops %}
+                                <div class="modal fade" id="editStopModal{{ stop['id'] }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit stop</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update_stop">
+                                                    <input type="hidden" name="id" value="{{ stop['id'] }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Stop name</label>
+                                                        <input type="text" name="stop_name" class="form-control" value="{{ stop['stop_name'] }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Stop location</label>
+                                                        <input type="text" name="stop_location" class="form-control" value="{{ stop['stop_location'] }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-dark">Save changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 section-card admin-panel" id="routes" data-panel="routes">
+            <div class="card card-glow p-4 h-100">
+                <h5 class="section-title">Routes & route stops</h5>
+                <form method="post" action="{{ url_for('web.admin') }}" class="mb-4">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_route">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Start station</label>
+                            <select name="start_station_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for station in stations %}
+                                    <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">End station</label>
+                            <select name="end_station_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for station in stations %}
+                                    <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Active</label>
+                            <select name="is_active" class="form-select">
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark nav-pill mt-3" type="submit">Add route</button>
+                </form>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_route_stop">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Route</label>
+                            <select name="route_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for route in routes %}
+                                    <option value="{{ route['id'] }}">
+                                        #{{ route['id'] }} - {{ route['start_station'] }} to {{ route['end_station'] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Stop</label>
+                            <select name="stop_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for stop in stops %}
+                                    <option value="{{ stop['id'] }}">{{ stop['stop_name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Order</label>
+                            <input type="number" name="order_no" class="form-control" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-dark nav-pill mt-3" type="submit">Add stop to route</button>
+                </form>
+                <div class="mt-4">
+                    <h6 class="text-muted">Existing routes</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Active</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if routes %}
+                                    {% for route in routes %}
+                                        <tr>
+                                            <td>{{ route['id'] }}</td>
+                                            <td>{{ route['start_station'] }}</td>
+                                            <td>{{ route['end_station'] }}</td>
+                                            <td>{{ 'Yes' if route['is_active'] else 'No' }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editRouteModal{{ route['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this route?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_route">
+                                                    <input type="hidden" name="id" value="{{ route['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted">No routes added yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if routes %}
+                        {% for route in routes %}
+                            <div class="modal fade" id="editRouteModal{{ route['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit route</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_route">
+                                                <input type="hidden" name="id" value="{{ route['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Start station</label>
+                                                    <select name="start_station_id" class="form-select" required>
+                                                        {% for station in stations %}
+                                                            <option value="{{ station['id'] }}" {{ 'selected' if station['id'] == route['start_station_id'] else '' }}>
+                                                                {{ station['name'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">End station</label>
+                                                    <select name="end_station_id" class="form-select" required>
+                                                        {% for station in stations %}
+                                                            <option value="{{ station['id'] }}" {{ 'selected' if station['id'] == route['end_station_id'] else '' }}>
+                                                                {{ station['name'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Active</label>
+                                                    <select name="is_active" class="form-select">
+                                                        <option value="1" {{ 'selected' if route['is_active'] == 1 else '' }}>Yes</option>
+                                                        <option value="0" {{ 'selected' if route['is_active'] == 0 else '' }}>No</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="mt-4">
+                    <h6 class="text-muted">Route stops</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Route</th>
+                                    <th>Stop</th>
+                                    <th>Order</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if routeStops %}
+                                    {% for routeStop in routeStops %}
+                                        <tr>
+                                            <td>{{ routeStop['id'] }}</td>
+                                            <td>{{ routeStop['start_station'] ~ ' to ' ~ routeStop['end_station'] }}</td>
+                                            <td>{{ routeStop['stop_name'] }}</td>
+                                            <td>{{ routeStop['order_no'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editRouteStopModal{{ routeStop['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this route stop?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_route_stop">
+                                                    <input type="hidden" name="id" value="{{ routeStop['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted">No route stops yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if routeStops %}
+                        {% for routeStop in routeStops %}
+                            <div class="modal fade" id="editRouteStopModal{{ routeStop['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit route stop</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_route_stop">
+                                                <input type="hidden" name="id" value="{{ routeStop['id'] }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Route</label>
+                                                    <select name="route_id" class="form-select" required>
+                                                        {% for route in routes %}
+                                                            <option value="{{ route['id'] }}" {{ 'selected' if route['id'] == routeStop['route_id'] else '' }}>
+                                                                #{{ route['id'] }} - {{ route['start_station'] ~ ' to ' ~ route['end_station'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Stop</label>
+                                                    <select name="stop_id" class="form-select" required>
+                                                        {% for stop in stops %}
+                                                            <option value="{{ stop['id'] }}" {{ 'selected' if stop['id'] == routeStop['stop_id'] else '' }}>
+                                                                {{ stop['stop_name'] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Order</label>
+                                                    <input type="number" name="order_no" class="form-control" value="{{ routeStop['order_no'] }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 section-card admin-panel" id="schedules" data-panel="schedules">
+            <div class="card card-glow p-4">
+                <h5 class="section-title">Schedules</h5>
+                <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                    <input type="hidden" name="action" value="add_schedule">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label">Type</label>
+                            <select name="schedule_type" class="form-select" id="scheduleType" required>
+                                <option value="bus">Bus</option>
+                                <option value="train">Train</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Bus</label>
+                            <select name="bus_id" class="form-select" id="scheduleBus">
+                                <option value="">Select</option>
+                                {% for bus in buses %}
+                                    <option value="{{ bus['id'] }}">#{{ bus['id'] }} - {{ bus['bus_no'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Train</label>
+                            <select name="train_id" class="form-select" id="scheduleTrain">
+                                <option value="">Select</option>
+                                {% for train in trains %}
+                                    <option value="{{ train['id'] }}">#{{ train['id'] }} - {{ train['train_number'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">From</label>
+                            <select name="from_station_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for station in stations %}
+                                    <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Departure</label>
+                            <input type="datetime-local" name="departure_time" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Arrival</label>
+                            <input type="datetime-local" name="arrival_time" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Destination</label>
+                            <select name="destination_station_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for station in stations %}
+                                    <option value="{{ station['id'] }}">{{ station['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Distance (km)</label>
+                            <input type="number" step="0.01" name="distance_km" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Route</label>
+                            <select name="route_id" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for route in routes %}
+                                    <option value="{{ route['id'] }}">#{{ route['id'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-dark nav-pill mt-3" type="submit">Add schedule</button>
+                </form>
+
+                <div class="mt-4">
+                    <h6 class="text-muted">Recent schedules</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Departure</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if schedules %}
+                                    {% for schedule in schedules %}
+                                        <tr>
+                                            <td>{{ schedule['id'] }}</td>
+                                            <td>{{ schedule['from_station'] }}</td>
+                                            <td>{{ schedule['destination_station'] }}</td>
+                                            <td>{{ schedule['departure_time'] }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editScheduleModal{{ schedule['id'] }}">Edit</button>
+                                                <form method="post" action="{{ url_for('web.admin') }}" class="d-inline" onsubmit="return confirm('Delete this schedule?');">{{ csrf_field() }}
+                                                    <input type="hidden" name="action" value="delete_schedule">
+                                                    <input type="hidden" name="id" value="{{ schedule['id'] }}">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-muted">No schedules yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if schedules %}
+                        {% for schedule in schedules %}
+                            <div class="modal fade" id="editScheduleModal{{ schedule['id'] }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <form method="post" action="{{ url_for('web.admin') }}">{{ csrf_field() }}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit schedule</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update_schedule">
+                                                <input type="hidden" name="id" value="{{ schedule['id'] }}">
+                                                <div class="row g-3">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Type</label>
+                                                        <select name="schedule_type" class="form-select schedule-type-select" data-target="schedule-{{ schedule['id'] }}" required>
+                                                            <option value="bus" {{ 'selected' if not schedule['train_id'] else '' }}>Bus</option>
+                                                            <option value="train" {{ 'selected' if schedule['train_id'] else '' }}>Train</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Bus</label>
+                                                        <select name="bus_id" class="form-select" data-schedule-bus="schedule-{{ schedule['id'] }}">
+                                                            <option value="">Select</option>
+                                                            {% for bus in buses %}
+                                                                <option value="{{ bus['id'] }}" {{ 'selected' if bus['id'] == schedule['bus_id'] else '' }}>
+                                                                    #{{ bus['id'] }} - {{ bus['bus_no'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Train</label>
+                                                        <select name="train_id" class="form-select" data-schedule-train="schedule-{{ schedule['id'] }}">
+                                                            <option value="">Select</option>
+                                                            {% for train in trains %}
+                                                                <option value="{{ train['id'] }}" {{ 'selected' if train['id'] == schedule['train_id'] else '' }}>
+                                                                    #{{ train['id'] }} - {{ train['train_number'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">From</label>
+                                                        <select name="from_station_id" class="form-select" required>
+                                                            {% for station in stations %}
+                                                                <option value="{{ station['id'] }}" {{ 'selected' if station['id'] == schedule['from_station_id'] else '' }}>
+                                                                    {{ station['name'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Departure</label>
+                                                        <input type="datetime-local" name="departure_time" class="form-control" value="{{ (schedule['departure_time'])|replace(' ', 'T'))[:16] }}" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Arrival</label>
+                                                        <input type="datetime-local" name="arrival_time" class="form-control" value="{{ (schedule['arrival_time'])|replace(' ', 'T'))[:16] }}" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Destination</label>
+                                                        <select name="destination_station_id" class="form-select" required>
+                                                            {% for station in stations %}
+                                                                <option value="{{ station['id'] }}" {{ 'selected' if station['id'] == schedule['destination_station_id'] else '' }}>
+                                                                    {{ station['name'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Distance (km)</label>
+                                                        <input type="number" step="0.01" name="distance_km" class="form-control" value="{{ schedule['distance_km'] }}" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Route</label>
+                                                        <select name="route_id" class="form-select" required>
+                                                            {% for route in routes %}
+                                                                <option value="{{ route['id'] }}" {{ 'selected' if route['id'] == schedule['route_id'] else '' }}>
+                                                                    #{{ route['id'] }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-dark">Save changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            (function(){
+                var tabs = document.querySelectorAll('.admin-tab');
+                var panels = document.querySelectorAll('.admin-panel');
+                var scheduleType = document.getElementById('scheduleType');
+                var scheduleBus = document.getElementById('scheduleBus');
+                var scheduleTrain = document.getElementById('scheduleTrain');
+
+                function activateTab(target){
+                    panels.forEach(function(panel){
+                        panel.style.display = panel.dataset.panel === target ? 'block' : 'none';
+                    });
+                    tabs.forEach(function(tab){
+                        if (tab.dataset.target === target) {
+                            tab.style.background = 'rgba(255,255,255,0.18)';
+                        } else {
+                            tab.style.background = 'transparent';
+                        }
+                    });
+                }
+
+                function toggleScheduleSelect(){
+                    if (!scheduleType || !scheduleBus || !scheduleTrain) {
+                        return;
+                    }
+
+                    if (scheduleType.value === 'train') {
+                        scheduleTrain.disabled = false;
+                        scheduleTrain.required = true;
+                        scheduleBus.disabled = true;
+                        scheduleBus.required = false;
+                        scheduleBus.value = '';
+                    } else {
+                        scheduleBus.disabled = false;
+                        scheduleBus.required = true;
+                        scheduleTrain.disabled = true;
+                        scheduleTrain.required = false;
+                        scheduleTrain.value = '';
+                    }
+                }
+
+                function toggleModalSchedule(select){
+                    if (!select) {
+                        return;
+                    }
+                    var target = select.getAttribute('data-target');
+                    var busSelect = document.querySelector('[data-schedule-bus="' + target + '"]');
+                    var trainSelect = document.querySelector('[data-schedule-train="' + target + '"]');
+                    if (!busSelect || !trainSelect) {
+                        return;
+                    }
+                    if (select.value === 'train') {
+                        trainSelect.disabled = false;
+                        trainSelect.required = true;
+                        busSelect.disabled = true;
+                        busSelect.required = false;
+                        busSelect.value = '';
+                    } else {
+                        busSelect.disabled = false;
+                        busSelect.required = true;
+                        trainSelect.disabled = true;
+                        trainSelect.required = false;
+                        trainSelect.value = '';
+                    }
+                }
+
+                tabs.forEach(function(tab){
+                    tab.addEventListener('click', function(event){
+                        event.preventDefault();
+                        activateTab(tab.dataset.target);
+                    });
+                });
+
+                activateTab('vehicles');
+                toggleScheduleSelect();
+                if (scheduleType) {
+                    scheduleType.addEventListener('change', toggleScheduleSelect);
+                }
+
+                document.querySelectorAll('.schedule-type-select').forEach(function(select){
+                    toggleModalSchedule(select);
+                    select.addEventListener('change', function(){
+                        toggleModalSchedule(select);
+                    });
+                });
+            })();
+        </script>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero mt-4">
+    <div class="container py-5 text-center">
+        <span class="badge badge-soft mb-3">Citywide Transit Network</span>
+        <h1 class="display-5 fw-bold section-title">Move smarter across the city.</h1>
+        <p class="lead text-white-50">Book seats, explore schedules, and ride with confidence on SCT buses and trains.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a class="btn btn-warning btn-lg nav-pill" href="{{ url_for('web.book') }}">Book a Ticket</a>
+            <a class="btn btn-outline-light btn-lg nav-pill" href="{{ url_for('web.schedules') }}">View Schedules</a>
+        </div>
+    </div>
+</header>
+
+{% if recent_tickets %}
+    <section class="container py-5">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="section-title">Your tickets</h2>
+            <a class="text-decoration-none" href="{{ url_for('web.book') }}">Book another</a>
+        </div>
+        <div class="row g-4">
+            {% for ticket in recent_tickets %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-glow p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small">From</div>
+                                <div class="fw-semibold">{{ ticket['from_station'] }}</div>
+                            </div>
+                            <i class="bi bi-arrow-right-short fs-3 text-muted"></i>
+                            <div>
+                                <div class="text-muted small">To</div>
+                                <div class="fw-semibold">{{ ticket['destination_station'] }}</div>
+                            </div>
+                        </div>
+                        {% if ticket['full_name'] %}
+                            <div class="mt-3">
+                                <div class="text-muted small">Booked for</div>
+                                <div class="fw-semibold">{{ ticket['full_name'] }}</div>
+                            </div>
+                        {% endif %}
+                        <div class="mt-3">
+                            <div class="text-muted small">Departure</div>
+                            <div class="fw-semibold">{{ ticket['departure_time'] }}</div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="text-muted small">Ticket code</div>
+                            <div class="fw-semibold">{{ ticket['ticket_code'] }}</div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-between">
+                            <span class="badge badge-soft">Seats: {{ ticket['seats'] }}</span>
+                            <span class="badge badge-soft">Total: {{ '%.2f'|format(ticket['price']) }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-glow p-4 h-100">
+                <h3 class="section-title mb-3">Passenger-first travel</h3>
+                <p class="text-muted">Reserve your seat in minutes, skip long queues, and get accurate arrival windows.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <div class="px-3 py-2 rounded-4" style="background: var(--sct-mist);">
+                        <strong>Live schedules</strong>
+                        <div class="small text-muted">Up-to-date departures</div>
+                    </div>
+                    <div class="px-3 py-2 rounded-4" style="background: var(--sct-mist);">
+                        <strong>Guest booking</strong>
+                        <div class="small text-muted">No account needed</div>
+                    </div>
+                    <div class="px-3 py-2 rounded-4" style="background: var(--sct-mist);">
+                        <strong>Secure checkout</strong>
+                        <div class="small text-muted">Fair, transparent fares</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card card-glow p-4 h-100">
+                <h3 class="section-title mb-3">Built for fleet teams</h3>
+                <p class="text-muted">Assign drivers, activate routes, set pricing, and manage vehicles from a single admin panel.</p>
+                <a class="btn btn-outline-dark nav-pill" href="{{ url_for('web.admin') }}">Go to Admin</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="section-title">Upcoming schedules</h2>
+        <a class="text-decoration-none" href="{{ url_for('web.schedules') }}">See all</a>
+    </div>
+    <div class="row g-4">
+        {% if schedules %}
+            {% for schedule in schedules %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-glow p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small">From</div>
+                                <div class="fw-semibold">{{ schedule['from_station'] }}</div>
+                            </div>
+                            <i class="bi bi-arrow-right-short fs-3 text-muted"></i>
+                            <div>
+                                <div class="text-muted small">To</div>
+                                <div class="fw-semibold">{{ schedule['destination_station'] }}</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="text-muted small">Departure</div>
+                            <div class="fw-semibold">{{ schedule['departure_time'] }}</div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-between">
+                            <span class="badge badge-soft">Distance: {{ schedule['distance_km'] }} km</span>
+                            <a class="btn btn-sm btn-dark nav-pill" href="{{ url_for('web.book', schedule_id=schedule['id']) }}">Book</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card card-glow p-4 text-center">
+                    <p class="mb-0 text-muted">No schedules available yet. Admins can create schedules from the dashboard.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
