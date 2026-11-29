@@ -94,7 +94,24 @@ class LoginPage:
         self.fill_form(email, password)
         self.submit()
 
+    
     def logout(self):
+        button = self.wait.until(
+            EC.element_to_be_clickable(self.LOGOUT)
+        )
+
+        # Logout button ko browser viewport mein lana.
+        self.driver.execute_script(
+            """
+            arguments[0].scrollIntoView({
+                block: 'center',
+                inline: 'nearest',
+                behavior: 'instant'
+            });
+            """,
+            button,
+        )
+
         self.wait.until(
             EC.element_to_be_clickable(self.LOGOUT)
         ).click()
@@ -104,6 +121,7 @@ class LoginPage:
                 self.LOGIN_LINK
             )
         )
+
 
     def wait_for_path(self, path):
         self.wait.until(
