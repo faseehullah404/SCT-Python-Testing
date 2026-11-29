@@ -296,3 +296,53 @@ All 174 tests have passed in individual module executions. Combined regression t
 The tests reuse the project's shared database fixture and maintain separate module-specific test files. No changes to the original application logic were required.
 
 Coverage percentages are measured independently for each module's selected source files and are not averaged to calculate overall project coverage.
+## 5. Combined Pytest Regression Testing
+
+The combined pytest suite includes the contributions of both team members.
+
+### Test Distribution
+
+| Contributor | Module | Tests |
+|---|---|---:|
+| Faseeh | Signup | 34 |
+| Faseeh | Schedules | 33 |
+| Faseeh | Booking | 62 |
+| Zohaib | Authentication | 24 |
+| Zohaib | My Tickets | 35 |
+| Zohaib | Administration | 115 |
+| Total | All modules | 303 |
+
+### Combined Code Coverage
+
+| Source File | Statements | Missed | Branches | Partial Branches | Coverage |
+|---|---:|---:|---:|---:|---:|
+| data/__init__.py | 0 | 0 | 0 | 0 | 100% |
+| data/admin_repository.py | 17 | 0 | 0 | 0 | 100% |
+| data/booking_repository.py | 19 | 0 | 0 | 0 | 100% |
+| data/db.py | 33 | 3 | 6 | 2 | 87% |
+| data/user_repository.py | 9 | 0 | 0 | 0 | 100% |
+| services/__init__.py | 0 | 0 | 0 | 0 | 100% |
+| services/accounts.py | 33 | 0 | 12 | 0 | 100% |
+| services/admin.py | 75 | 0 | 48 | 0 | 100% |
+| services/bookings.py | 72 | 0 | 38 | 0 | 100% |
+| Total | 258 | 3 | 104 | 2 | 99% |
+
+### Coverage Analysis
+
+- Combined service and data layer coverage: 99%.
+- All business logic service modules achieved 100% measured coverage.
+- All repository modules achieved 100% measured coverage.
+- The database utility module achieved 87% coverage.
+- Only three statements and two partial branches remain uncovered.
+
+The combined coverage demonstrates the complementary testing contributions of both team members.
+
+### Execution Commands
+
+```powershell
+python -m pytest tests/pytest -v
+```
+
+```powershell
+python -m pytest tests/pytest --cov=sct.services --cov=sct.data --cov-branch --cov-report=term-missing
+```
