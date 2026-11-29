@@ -17,6 +17,7 @@
 | Administration | Completed | Pending | Pending |
 | Authentication | Completed | Completed | Pending |
 | My Tickets | Completed | Completed | Pending |
+| Administration | Completed | Completed | Pending |
 
 ## 1. Authentication — Pytest Testing
 
@@ -582,3 +583,197 @@ python -m pytest tests/selenium/selenuim_tickets_zohaib.py -v
 My Tickets pytest and Selenium implementations are complete. The module suite runner remains pending.
 
 No modifications to the original application logic or shared Selenium fixtures were required.
+
+## 8. Administration — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #6
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_admin_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_admin_page_zohaib.py`
+
+### Part A — Access Control and Navigation
+
+- Guest redirection to the login page.
+- Unauthorized access denial for regular users.
+- Successful administrator dashboard access.
+- Navigation across all seven administration panels.
+- Revocation of administrator access after logout.
+
+### Part B — Route Management
+
+- Creation of valid routes.
+- Rejection of identical start and destination stations.
+- Modification of existing routes.
+- Route activation and deactivation.
+- Route deletion through confirmation dialogs.
+- Verification of persisted changes after page reload.
+
+### Part C — Fare Management
+
+- Creation of valid pricing rules.
+- Minimum and maximum fare boundary testing.
+- Browser-side validation of out-of-range fare values.
+- Modification of existing pricing rules.
+- Deletion of pricing rules.
+- Preservation of existing records after invalid operations.
+
+### Fare Boundary Value Analysis
+
+| Input | Boundary | Expected Result |
+|---|---|---|
+| -0.01 | Below minimum | Rejected |
+| 0 | Minimum | Accepted |
+| 0.01 | Above minimum | Accepted |
+| 99999999.99 | Maximum | Accepted |
+| 100000000.00 | Above maximum | Rejected |
+
+### Part D — Schedule Management
+
+- Creation of valid bus schedules.
+- Creation of valid train schedules.
+- Rejection of equal departure and arrival times.
+- Rejection of arrival times before departure.
+- Rejection of route and station mismatches.
+- Browser-side validation of zero distance.
+- Modification of existing schedules.
+- Schedule deletion and persistence verification.
+
+### Page Object Model
+
+The `AdminPage` class encapsulates administration dashboard interactions, reusable locators, form operations, modal handling, confirmation dialogs and explicit waits.
+
+Reusable operations include:
+
+- Dashboard navigation and panel visibility.
+- Generic form identification and submission.
+- Dropdown and numerical field interactions.
+- Datetime field population.
+- Record creation, modification and deletion.
+- Table data retrieval.
+- Browser validation message retrieval.
+- Success and error notification retrieval.
+- Confirmation dialog handling.
+
+The existing `LoginPage` is reused for authentication and authorization workflows.
+
+Datetime fields are populated using JavaScript to avoid browser locale dependencies. Form submission uses normal Selenium clicks and retains application validation.
+
+### Fixtures
+
+Existing shared fixtures:
+
+- `app`
+- `base_url`
+- `browser`
+
+Module-specific fixtures:
+
+- `admin_users`
+- `login_page`
+- `admin_page`
+- `signed_in_admin_page`
+- `route_records`
+- `routes_page`
+- `price_records`
+- `prices_page`
+- `schedule_records`
+- `schedules_page`
+- `schedule_data`
+
+Fixtures provide isolated test data and reusable setup operations.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Boundary Value Analysis (BVA).
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- CRUD testing.
+- Authentication and authorization testing.
+- State transition testing.
+- Client-side and server-side validation.
+- Data integrity and persistence testing.
+- Confirmation dialog testing.
+- Regression testing.
+- Page Object Model and explicit waits.
+- Reusable fixtures and visible UI assertions.
+
+### Defect Identification and Resolution
+
+During administration logout testing, Selenium encountered an `ElementClickInterceptedException` because the logout button could not be clicked at its current viewport position.
+
+The reusable `LoginPage.logout()` method was updated to scroll the button into view before performing a normal Selenium click.
+
+After applying the fix:
+
+- The previously failing test passed.
+- All 34 existing Selenium tests across Authentication, My Tickets and Administration Part A passed.
+- Regression execution time: 218.54 seconds.
+- No original application logic was modified.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Access control and navigation | 5 |
+| Route Management | 4 |
+| Fare Management | 7 |
+| Schedule Management | 8 |
+| Total | 24 |
+
+- Passed: 24
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 150.14 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_admin_zohaib.py -v
+```
+
+### Combined Administration Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 115 | 0 |
+| Selenium | 24 | 0 |
+| Total | 139 | 0 |
+
+Administration pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+The Selenium implementation covers representative administration CRUD workflows, while the pytest implementation provides broader business logic coverage.
+
+## 9. Selenium Implementation Summary
+
+All three assigned modules have completed Selenium and Page Object Model implementations.
+
+| Module | Pytest | Selenium | Total |
+|---|---:|---:|---:|
+| Authentication | 24 | 14 | 38 |
+| My Tickets | 35 | 15 | 50 |
+| Administration | 115 | 24 | 139 |
+| Total | 174 | 53 | 227 |
+
+### Implementation Achievements
+
+- Three modular Selenium test files.
+- Three reusable Page Object classes.
+- 53 successfully executed Selenium test cases.
+- Reusable authentication workflows across modules.
+- Isolated temporary SQLite databases.
+- Shared browser and application fixtures.
+- Explicit waits without hardcoded sleep delays.
+- Positive, negative and boundary value testing.
+- Visible UI outcome assertions.
+- Successful identification and resolution of a Selenium interaction issue.
+- No modifications to the original application logic.
+
+All 227 test cases have passed in their respective module executions.
+
+Final combined Selenium regression testing, pull request review, module suite runners and CI integration remain pending.
