@@ -1,0 +1,54 @@
+
+name: SCT Continuous Integration
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  automated-tests:
+    name: Pytest and Selenium Testing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: sct
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          path: sct
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Verify environment
+        run: |
+          python --version
+          python -m pytest --version
+          google-chrome --version
+
+      - name: Run pytest tests with coverage
+        run: |
+          python -m pytest tests/pytest -v \
+            --cov=sct.services \
+            --cov=sct.data \
+            --cov-branch \
+            --cov-report=term-missing
+
+      - name: Run Selenium tests
+        run: python -m pytest tests/selenium -v
