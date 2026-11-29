@@ -1,18 +1,18 @@
 # SQE Project — Faseeh
 
-Work branches `faseeh-PYtests` and `faseeh-Selenuim`
+Work branches `faseeh-PYtests`, `faseeh-Selenuim`, and `faseeh-Suites`
 
 The [shared README](README.md) contains the Smart City Transport setup and the commands for running tests and coverage. The paths below are relative to the `sct` repository root.
 
 ## My modules
 
-| Module | Functions and behavior tested | Pytest | Selenium |
-| --- | --- | ---: | ---: |
-| `signup` | `valid_email()` and `signup()` cover registration, validation, duplicate emails, whitespace trimming, and stored password hashes | [34](tests/pytest/pytest_signup_faseeh.py) | [12](tests/selenium/selenuim_signup_faseeh.py) |
-| `schedules` | Service and repository `list_schedules()` cover bus and train filters, station and city search, departure order, result limits, fares, and remaining seats | [33](tests/pytest/pytest_schedules_faseeh.py) | [11](tests/selenium/selenuim_schedules_faseeh.py) |
-| `booking` | `calculate_fare()`, `ticket_price()`, and `book_ticket()` cover rounding, seat availability, guest and signed-in bookings, and transaction rollback | [62](tests/pytest/pytest_booking_faseeh.py) | [17](tests/selenium/selenuim_booking_faseeh.py) |
+| Module | Functions and behavior tested | Pytest | Selenium | Suite |
+| --- | --- | ---: | ---: | ---: |
+| `signup` | `valid_email()` and `signup()` cover registration, validation, duplicate emails, whitespace trimming, and stored password hashes | [34](tests/pytest/pytest_signup_faseeh.py) | [12](tests/selenium/selenuim_signup_faseeh.py) | [46](tests/suites/suites_signup_faseeh.py) |
+| `schedules` | Service and repository `list_schedules()` cover bus and train filters, station and city search, departure order, result limits, fares, and remaining seats | [33](tests/pytest/pytest_schedules_faseeh.py) | [11](tests/selenium/selenuim_schedules_faseeh.py) | [44](tests/suites/suites_schedules_faseeh.py) |
+| `booking` | `calculate_fare()`, `ticket_price()`, and `book_ticket()` cover rounding, seat availability, guest and signed-in bookings, and transaction rollback | [62](tests/pytest/pytest_booking_faseeh.py) | [17](tests/selenium/selenuim_booking_faseeh.py) | [79](tests/suites/suites_booking_faseeh.py) |
 
-Each module has separate files for pytest and Selenium. The signup suite will follow the same module naming.
+Each module has a pytest test file, a Selenium test file, a page object, and a suite runner. The signup module uses these paths.
 
 ```text
 tests/pytest/pytest_signup_faseeh.py
@@ -56,6 +56,10 @@ Page Object Model (POM) keeps locators, explicit waits, and browser actions in t
 
 The [Selenium fixtures](tests/selenium/conftest.py) create the app and its temporary SQLite database, serve it on a free local port, and start headless Chrome. Teardown closes Chrome and the server. `schedules_page` and `booking_page` seed module-specific data before opening the page. `signed_in_booking_page` uses Flask's test client to sign in through the login route and gives the browser that session for the booking test.
 
+## How the suites work
+
+Each suite runner resolves its two test file paths relative to `tests/suites/` and passes them to `pytest.main()` with the shared `pytest.ini`. It forwards pytest options and uses pytest's exit status. The same tests and fixtures run when using a suite or the full project command. Suite commands are in the [shared README](README.md#run-a-module-suite).
+
 ## Team workflow
 
 Faseeh and Zohaib both contribute to pytest tests, Selenium tests, and suites. Faseeh owns `signup`, `schedules`, and `booking`. Zohaib owns `auth`, `tickets`, and `admin`. Each member commits and pushes completed files for their modules on their own branch.
@@ -65,5 +69,6 @@ Keep the code simple. Use short Roman Urdu comments only when needed. Track work
 ## Progress
 
 - **Pytest complete and merged.** Signup, schedules, and booking passed together with 129 tests on Python 3.12. The coverage run reached 100% of the measured lines and branches for the seven functions listed above.
-- **Selenium complete locally.** The three modules passed 40 browser tests in headless Chrome. A single run from the repository root passed all 169 tests across both layers.
-- **Suites and CI planned.** Group the tests for each module and configure automated execution through GitHub Actions.
+- **Selenium complete and merged.** The three modules passed 40 browser tests in headless Chrome. A single run from the repository root passed all 169 tests across both layers.
+- **Suites verified locally.** Signup passed 46 tests, schedules passed 44, and booking passed 79 using their own runners.
+- **CI pending.** Configure automated test execution through GitHub Actions.

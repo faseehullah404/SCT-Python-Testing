@@ -48,7 +48,7 @@ For login and guest sessions to survive a server restart, set `SCT_SECRET_KEY` t
 | `tests/pytest/` | Service and repository tests |
 | `tests/selenium/` | Browser tests and fixtures for the Flask server and Chrome |
 | `tests/selenium/pages/` | Page objects for locators, explicit waits, and browser actions |
-| `tests/suites/` | Planned suites for running related tests together |
+| `tests/suites/` | Runners that execute the pytest and Selenium tests for one module |
 
 `sct.create_app(config)` accepts a custom database path and session key. The shared [`db` fixture](tests/conftest.py) uses a fresh in-memory SQLite database for each service test. The [Selenium fixtures](tests/selenium/conftest.py) start Flask with a temporary SQLite database and close the browser and server after each test.
 
@@ -72,6 +72,18 @@ $python = (Resolve-Path -LiteralPath $python).Path
 ```
 
 [pytest.ini](pytest.ini) discovers the `pytest_*.py` and `selenuim_*.py` files from the repository root. To run one layer, pass `tests/pytest` for service and repository tests or `tests/selenium` for browser tests. Selenium uses headless Chrome and starts its own Flask server on a free local port.
+
+## Run a module suite
+
+Use the same Python executable from the `sct` root. Each command runs one module's pytest and Selenium tests together.
+
+```powershell
+& $python tests/suites/suites_signup_faseeh.py
+& $python tests/suites/suites_schedules_faseeh.py
+& $python tests/suites/suites_booking_faseeh.py
+```
+
+Each runner accepts pytest options. Add `--collect-only` to list its cases without launching Chrome.
 
 ## Measure unit test coverage
 
