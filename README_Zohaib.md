@@ -777,3 +777,52 @@ All three assigned modules have completed Selenium and Page Object Model impleme
 All 227 test cases have passed in their respective module executions.
 
 Final combined Selenium regression testing, pull request review, module suite runners and CI integration remain pending.
+## 10. Combined Selenium Regression Testing
+
+The complete Selenium test suite was executed to verify the integration of both team members' contributions.
+
+### Test Distribution
+
+| Contributor | Module | Tests Passed |
+|---|---|---:|
+| Faseeh | Signup, Schedules and Booking | 40 |
+| Zohaib | Authentication | 14 |
+| Zohaib | My Tickets | 15 |
+| Zohaib | Administration | 24 |
+| Total | All six modules | 93 |
+
+### Initial Execution and Error Investigation
+
+The initial combined execution resulted in 92 passed tests and one setup error.
+
+The affected test was:
+
+`test_signup_accepts_name_at_or_below_limit[120]`
+
+The error was a Selenium Chrome renderer timeout during page navigation. The Flask server returned HTTP 200, but browser navigation did not complete within the configured timeout.
+
+The affected test was executed independently and passed in 7.12 seconds. No source code or shared fixture modifications were required. The exact cause of the intermittent timeout was not conclusively established.
+
+### Final Regression Results
+
+| Metric | Result |
+|---|---:|
+| Total tests | 93 |
+| Passed | 93 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Pass rate | 100% |
+| Execution time | 591.41 seconds |
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium -q
+```
+
+### Final Result
+
+All 93 Selenium tests passed in a single combined execution, successfully verifying the integration of both team members' Selenium tests, Page Objects and shared fixtures.
+
+The Selenium implementation and regression testing are complete. Pull request review, module suite runners and CI integration remain pending.
