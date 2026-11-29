@@ -15,6 +15,7 @@
 | Administration | Pending | Pending | Pending |
 | My Tickets | Completed | Pending | Pending |
 | Administration | Completed | Pending | Pending |
+| Authentication | Completed | Completed | Pending |
 
 ## 1. Authentication — Pytest Testing
 
@@ -346,3 +347,109 @@ python -m pytest tests/pytest -v
 ```powershell
 python -m pytest tests/pytest --cov=sct.services --cov=sct.data --cov-branch --cov-report=term-missing
 ```
+## 6. Authentication — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #4
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_auth_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_auth_page_zohaib.py`
+
+### Tested Functionality
+
+- Successful regular user login.
+- Successful administrator login.
+- Role-based redirects and navigation visibility.
+- Successful logout and restoration of guest navigation.
+- Incorrect passwords and unknown email addresses.
+- Password case sensitivity and additional whitespace.
+- Required email and password fields.
+- Invalid email format validation.
+- Email case and whitespace normalization.
+- Recovery after unsuccessful login.
+- Successful login after logout.
+
+### Page Object Model
+
+The `LoginPage` class separates browser interactions from test assertions and provides reusable locators and methods for authentication workflows.
+
+Reusable methods include:
+
+- `open()`
+- `fill_form()`
+- `submit()`
+- `login()`
+- `logout()`
+- `wait_for_path()`
+- `error_message()`
+- `greeting()`
+- `field_validation_message()`
+- Navigation visibility methods.
+
+Explicit waits are implemented using Selenium WebDriverWait and expected conditions. No hardcoded sleep delays are used.
+
+### Fixtures
+
+The implementation reuses the project's existing Selenium fixtures:
+
+- `app`: Flask application with an isolated temporary SQLite database.
+- `base_url`: Local Flask test server.
+- `browser`: Headless Chrome WebDriver.
+
+Module-specific fixtures:
+
+- `auth_users`: Creates regular user and administrator test accounts.
+- `login_page`: Provides a reusable LoginPage instance.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- Client-side validation testing.
+- Server-side validation testing.
+- Role-based authorization testing.
+- State transition testing.
+- Error recovery testing.
+- Page Object Model.
+- Explicit waits and reusable locators.
+- Visible UI outcome assertions.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Successful login and logout | 3 |
+| Invalid credentials | 4 |
+| Browser-side validation | 3 |
+| Email normalization | 2 |
+| Login recovery | 1 |
+| Session lifecycle | 1 |
+| Total | 14 |
+
+- Passed: 14
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 174.47 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_auth_zohaib.py -v
+```
+
+### Combined Authentication Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 24 | 0 |
+| Selenium | 14 | 0 |
+| Total | 38 | 0 |
+
+Authentication pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+No modifications to the original application logic or shared Selenium fixtures were required.
