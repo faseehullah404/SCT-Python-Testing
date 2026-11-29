@@ -46,14 +46,15 @@ For login and guest sessions to survive a server restart, set `SCT_SECRET_KEY` t
 | `services/` | Account, booking, fare, and admin rules |
 | `data/` | SQLite connections, transactions, repositories, schema, and demo data |
 | `tests/pytest/` | Service and repository tests |
-| `tests/selenium/` | Planned browser tests and reusable page objects |
+| `tests/selenium/` | Browser tests and fixtures for the Flask server and Chrome |
+| `tests/selenium/pages/` | Page objects for locators, explicit waits, and browser actions |
 | `tests/suites/` | Planned suites for running related tests together |
 
-`sct.create_app(config)` accepts a custom database path and session key. The shared [`db` fixture](tests/conftest.py) calls `sct.data.db.init_database(connection)` to initialize a fresh in-memory SQLite database for each test.
+`sct.create_app(config)` accepts a custom database path and session key. The shared [`db` fixture](tests/conftest.py) uses a fresh in-memory SQLite database for each service test. The [Selenium fixtures](tests/selenium/conftest.py) start Flask with a temporary SQLite database and close the browser and server after each test.
 
 Keep `.venv/`, `instance/`, and `__pycache__/` out of Git. The included schema and demo data let each collaborator create their own local database.
 
-## Run the pytest tests
+## Run the tests
 
 Start in the `sct` repository root and select the virtual environment's Python executable.
 
@@ -62,17 +63,21 @@ $python = '.\.venv\Scripts\python.exe'
 if (-not (Test-Path $python)) { $python = '.\.venv\bin\python.exe' }
 ```
 
-If your virtual environment lives elsewhere, set `$python` to the absolute path of its Python executable. Then install the test dependencies and run the tests.
+If your virtual environment lives elsewhere, set `$python` to the absolute path of its Python executable. Install Google Chrome for the browser tests. Selenium can download a compatible ChromeDriver on the first run.
 
 ```powershell
 $python = (Resolve-Path -LiteralPath $python).Path
-& $python -m pip install pytest pytest-cov
+& $python -m pip install -r requirements.txt pytest pytest-cov selenium
+& $python -m pytest
+```
 
-$testFiles = @(
-    'sct/tests/pytest/pytest_signup_faseeh.py'
-    'sct/tests/pytest/pytest_schedules_faseeh.py'
-    'sct/tests/pytest/pytest_booking_faseeh.py'
-)
+[pytest.ini](pytest.ini) discovers the `pytest_*.py` and `selenuim_*.py` files from the repository root. To run one layer, pass `tests/pytest` for service and repository tests or `tests/selenium` for browser tests. Selenium uses headless Chrome and starts its own Flask server on a free local port.
+
+## Measure unit test coverage
+
+Use the same Python executable in the repository root.
+
+```powershell
 $coverageOptions = @(
     '--cov=sct.services.accounts'
     '--cov=sct.services.bookings'
@@ -80,12 +85,7 @@ $coverageOptions = @(
     '--cov-branch'
     '--cov-report=term-missing'
 )
-
-Push-Location ..
-& $python -m pytest @testFiles @coverageOptions
-Pop-Location
+& $python -m pytest tests/pytest @coverageOptions
 ```
-
-Pytest runs from the parent of `sct` so it can import the package. Pass the individual paths because the project uses names like `pytest_signup_faseeh.py`. The tests use their own in-memory database through fixtures.
 
 Faseeh and Zohaib both contribute to pytest, Selenium, and suites. The team uses Equivalence Class Partitioning (ECP) and Boundary Value Analysis (BVA) to choose test cases. Selenium tests use Page Object Model (POM) for page locators, waits, and actions, with assertions in the test files. See [Faseeh's README](README_Faseeh.md) for the implemented tests and verification results.
