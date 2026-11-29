@@ -16,6 +16,7 @@
 | My Tickets | Completed | Pending | Pending |
 | Administration | Completed | Pending | Pending |
 | Authentication | Completed | Completed | Pending |
+| My Tickets | Completed | Completed | Pending |
 
 ## 1. Authentication — Pytest Testing
 
@@ -451,5 +452,133 @@ python -m pytest tests/selenium/selenuim_auth_zohaib.py -v
 | Total | 38 | 0 |
 
 Authentication pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+No modifications to the original application logic or shared Selenium fixtures were required.
+## 7. My Tickets — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #5
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_tickets_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_tickets_page_zohaib.py`
+
+### Tested Functionality
+
+- Display of owned tickets with correct ticket code, fare, seats and route details.
+- Prevention of other users' ticket visibility.
+- Empty state for accounts without bookings.
+- Redirection of unauthenticated users to the login page.
+- Successful ticket modification.
+- Seat capacity boundary validation.
+- Automatic fare recalculation.
+- Rejection of excessive seat requests.
+- Browser-side validation of zero and empty seat inputs.
+- Closing the edit modal without saving changes.
+- Accepting and dismissing cancellation confirmation dialogs.
+- Successful ticket cancellation.
+- Persistence of changes after page reload.
+- Preservation of other users' tickets after cancellation.
+
+### Boundary Value Analysis
+
+The test fixture uses a bus with a capacity of five seats. The authenticated user initially holds two seats, while another user holds one seat. Therefore, the maximum permitted seat count for the authenticated user's ticket is four.
+
+| Seat Input | Boundary | Expected Result |
+|---|---|---|
+| 0 | Minimum - 1 | Rejected |
+| 1 | Minimum | Accepted |
+| 2 | Minimum + 1 | Accepted |
+| 3 | Maximum - 1 | Accepted |
+| 4 | Maximum | Accepted |
+| 5 | Maximum + 1 | Rejected |
+| Empty | Invalid input | Rejected |
+
+All accepted seat modifications verify the corresponding recalculated fare.
+
+### Page Object Model
+
+The `TicketsPage` class encapsulates ticket-related browser interactions, reusable locators, modal handling, confirmation dialogs and explicit waits.
+
+The existing `LoginPage` is reused for authentication workflows, avoiding duplicate login automation.
+
+Reusable operations include:
+
+- Opening the My Tickets page.
+- Retrieving ticket details and ticket counts.
+- Checking ticket visibility.
+- Opening and closing edit modals.
+- Updating seat quantities.
+- Retrieving validation and notification messages.
+- Handling JavaScript confirmation dialogs.
+- Waiting for cancelled tickets to disappear.
+
+Browser interactions are separated from test assertions.
+
+### Fixtures
+
+Existing shared fixtures:
+
+- `app`
+- `base_url`
+- `browser`
+
+Module-specific fixtures:
+
+- `ticket_users`: Creates test accounts, transport records, schedules and tickets in the temporary database.
+- `login_page`: Provides the reusable LoginPage instance.
+- `tickets_page`: Provides the TicketsPage instance.
+- `signed_in_tickets_page`: Authenticates the test user and opens the My Tickets page.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Boundary Value Analysis (BVA).
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- Client-side and server-side validation.
+- Authentication and access control testing.
+- Data integrity and isolation testing.
+- State transition testing.
+- Confirmation dialog testing.
+- Page Object Model and explicit waits.
+- Visible UI outcome assertions.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Ticket display and access | 4 |
+| Valid seat modifications | 4 |
+| Excess capacity rejection | 1 |
+| Browser-side validation | 2 |
+| Close editing without saving | 1 |
+| Cancellation confirmation | 2 |
+| Cancellation isolation | 1 |
+| Total | 15 |
+
+- Passed: 15
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 128.68 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_tickets_zohaib.py -v
+```
+
+### Combined My Tickets Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 35 | 0 |
+| Selenium | 15 | 0 |
+| Total | 50 | 0 |
+
+My Tickets pytest and Selenium implementations are complete. The module suite runner remains pending.
 
 No modifications to the original application logic or shared Selenium fixtures were required.
