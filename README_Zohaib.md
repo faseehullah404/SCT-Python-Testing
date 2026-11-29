@@ -14,6 +14,7 @@
 | My Tickets | Pending | Pending | Pending |
 | Administration | Pending | Pending | Pending |
 | My Tickets | Completed | Pending | Pending |
+| Administration | Completed | Pending | Pending |
 
 ## 1. Authentication — Pytest Testing
 
@@ -179,3 +180,119 @@ python -m pytest tests/pytest/pytest_tickets_zohaib.py -v
 ```powershell
 python -m pytest tests/pytest/pytest_tickets_zohaib.py --cov=sct.services.bookings --cov=sct.data.booking_repository --cov-branch --cov-report=term-missing
 ```
+## 3. Administration — Pytest Testing
+
+**Test file:** `tests/pytest/pytest_admin_zohaib.py`
+
+**Branch:** `zohaib-PYtests`
+
+**GitHub Issue:** #6
+
+### Tested Functionality
+
+- Administrator account creation and password hashing.
+- Administrator role validation and authorization.
+- Password and email length boundaries.
+- Invalid and duplicate email validation.
+- Administrative field validation and type conversion.
+- Integer and decimal boundary validation.
+- Required fields and invalid input formats.
+- Date and time validation.
+- Bus and train selection.
+- Station, vehicle, driver and price CRUD operations.
+- Unsupported administrative actions.
+- Missing records and database constraints.
+- Route endpoint validation.
+- Schedule and route consistency.
+- Departure and arrival time validation.
+- Vehicle capacity restrictions based on booked seats.
+- Dashboard data retrieval.
+- Database integrity and transaction rollback.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Equivalence Class Partitioning (ECP).
+- Boundary Value Analysis (BVA).
+- Pure unit testing.
+- Database-backed integration testing.
+- Parameterized testing.
+- Reusable pytest fixtures and helper functions.
+- Exception testing using pytest.raises().
+- Floating-point comparison using pytest.approx().
+- Authorization and password security testing.
+- Database constraint testing.
+- Monkeypatching and fault injection.
+- Transaction rollback testing.
+
+### Boundary Value Analysis
+
+| Parameter | Below Boundary | At Boundary | Above Boundary |
+|---|---|---|---|
+| Minimum password length | 7 — Rejected | 8 — Accepted | 9 — Accepted |
+| Maximum email length | 179 — Accepted | 180 — Accepted | 181 — Rejected |
+| Minimum vehicle capacity | 0 — Rejected | 1 — Accepted | 2 — Accepted |
+| Minimum driver experience | -1 — Rejected | 0 — Accepted | 1 — Accepted |
+| Maximum manufacture year | 9998 — Accepted | 9999 — Accepted | 10000 — Rejected |
+| Minimum base fare | -0.01 — Rejected | 0 — Accepted | 0.01 — Accepted |
+| Maximum fare | 99999999.98 — Accepted | 99999999.99 — Accepted | 100000000 — Rejected |
+| Booked seat capacity | 2 — Rejected | 3 — Accepted | 4 — Accepted |
+| Arrival time relative to departure | -1 minute — Rejected | Equal — Rejected | +1 minute — Accepted |
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Admin accounts and roles | 18 |
+| Administrative field validation | 55 |
+| CRUD operations | 19 |
+| Route validation | 5 |
+| Schedule validation | 8 |
+| Vehicle capacity BVA | 6 |
+| Schedule vehicle restriction | 1 |
+| Dashboard testing | 2 |
+| Transaction rollback | 1 |
+| Total | 115 |
+
+- Passed: 115
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Coverage run execution time: 3.10 seconds
+
+### Code Coverage
+
+| Module | Statements | Missed | Branches | Partial Branches | Coverage |
+|---|---:|---:|---:|---:|---:|
+| data/admin_repository.py | 17 | 0 | 0 | 0 | 100% |
+| data/user_repository.py | 9 | 1 | 0 | 0 | 89% |
+| services/accounts.py | 33 | 9 | 12 | 1 | 69% |
+| services/admin.py | 75 | 0 | 48 | 0 | 100% |
+| Total | 134 | 10 | 60 | 1 | 92% |
+
+The administration service and administration repository achieved 100% measured code coverage. The combined coverage includes shared account functionality beyond the administration module.
+
+### Execution Commands
+
+```powershell
+python -m pytest tests/pytest/pytest_admin_zohaib.py -v
+```
+
+```powershell
+python -m pytest tests/pytest/pytest_admin_zohaib.py --cov=sct.services.admin --cov=sct.services.accounts --cov=sct.data.admin_repository --cov=sct.data.user_repository --cov-branch --cov-report=term-missing
+```
+
+## 4. Pytest Implementation Summary
+
+| Module | Tests | Passed | Failed | Coverage |
+|---|---:|---:|---:|---:|
+| Authentication | 24 | 24 | 0 | 78% |
+| My Tickets | 35 | 35 | 0 | 60% |
+| Administration | 115 | 115 | 0 | 92% |
+| Total | 174 | 174 | 0 | — |
+
+All 174 tests have passed in individual module executions. Combined regression testing is pending.
+
+The tests reuse the project's shared database fixture and maintain separate module-specific test files. No changes to the original application logic were required.
+
+Coverage percentages are measured independently for each module's selected source files and are not averaged to calculate overall project coverage.
