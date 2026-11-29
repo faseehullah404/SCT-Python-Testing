@@ -27,6 +27,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
+        id: python_setup
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -42,13 +43,97 @@ jobs:
           python -m pytest --version
           google-chrome --version
 
+      - name: Create report directory
+        id: prepare
+        run: mkdir -p reports
+
       - name: Run pytest tests with coverage
+        id: pytest_tests
         run: |
           python -m pytest tests/pytest -v \
             --cov=sct.services \
             --cov=sct.data \
             --cov-branch \
-            --cov-report=term-missing
+            --cov-report=term-missing \
+            --cov-report=xml:reports/coverage.xml \
+            --cov-report=html:reports/htmlcov \
+            --junitxml=reports/pytest-results.xml
 
       - name: Run Selenium tests
-        run: python -m pytest tests/selenium -v
+        id: selenium_tests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: python -m pytest tests/selenium -v --junitxml=reports/selenium-results.xml
+
+      - name: Write test summary
+        if: ${{ !cancelled() && steps.python_setup.outcome == 'success' && steps.prepare.outcome == 'success' }}
+        env:
+          PYTEST_OUTCOME: ${{ steps.pytest_tests.outcome }}
+          SELENIUM_OUTCOME: ${{ steps.selenium_tests.outcome }}
+        run: |
+          python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          def counts(path):
+              try:
+                  root = ET.parse(path).getroot()
+                  suites = [root] if root.tag == 'testsuite' else root.findall('testsuite')
+                  if not suites:
+                      return None
+                  tests, failures, errors, skipped = (
+                      sum(int(suite.get(key, '0')) for suite in suites)
+                      for key in ('tests', 'failures', 'errors', 'skipped')
+                  )
+                  passed = sum(
+                      all(case.find(status) is None for status in ('failure', 'error', 'skipped'))
+                      for suite in suites for case in suite.findall('testcase')
+                  )
+                  return tests, passed, failures, errors, skipped
+              except (OSError, ET.ParseError, ValueError):
+                  return None
+
+          lines = [
+              '## SCT automated test results', '',
+              '| Suite | Step outcome | Total | Passed | Failed | Errors | Skipped |',
+              '|---|---|---:|---:|---:|---:|---:|',
+          ]
+          results = []
+          for label, filename, key in (
+              ('Pytest', 'pytest-results.xml', 'PYTEST_OUTCOME'),
+              ('Selenium', 'selenium-results.xml', 'SELENIUM_OUTCOME'),
+          ):
+              result = counts(Path('reports') / filename)
+              results.append(result)
+              values = result if result is not None else ('N/A',) * 5
+              row = (label, os.environ.get(key, 'unknown'), *values)
+              lines.append('| ' + ' | '.join(map(str, row)) + ' |')
+
+          if all(result is not None for result in results):
+              totals = map(sum, zip(*results))
+              lines.append('| **Total** | - | ' + ' | '.join(map(str, totals)) + ' |')
+
+          lines += ['', '### Service and data layer coverage', '']
+          try:
+              coverage = ET.parse('reports/coverage.xml').getroot()
+              covered = int(coverage.attrib['lines-covered']) + int(coverage.attrib['branches-covered'])
+              possible = int(coverage.attrib['lines-valid']) + int(coverage.attrib['branches-valid'])
+              lines.append(f'- Combined line/branch coverage: {100 * covered / possible:.2f}%')
+              lines.append(f"- Statement/line coverage: {100 * float(coverage.attrib['line-rate']):.2f}%")
+              lines.append(f"- Branch coverage: {100 * float(coverage.attrib['branch-rate']):.2f}%")
+          except (OSError, ET.ParseError, KeyError, ValueError, ZeroDivisionError):
+              lines.append('- Coverage report unavailable or unreadable.')
+
+          lines += ['', 'Download the report artifact from this workflow run to inspect the reports.', '']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('\n'.join(lines) + '\n')
+          PY
+
+      - name: Upload test and coverage reports
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sct-test-reports-attempt-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/sct/reports/
+          if-no-files-found: error
+          retention-days: 30
