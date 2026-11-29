@@ -15,9 +15,9 @@
 | Administration | Pending | Pending | Pending |
 | My Tickets | Completed | Pending | Pending |
 | Administration | Completed | Pending | Pending |
-| Authentication | Completed | Completed | Pending |
-| My Tickets | Completed | Completed | Pending |
-| Administration | Completed | Completed | Pending |
+| Authentication | Completed | Completed | Completed |
+| My Tickets | Completed | Completed | Completed |
+| Administration | Completed | Completed | Completed |
 
 ## 1. Authentication — Pytest Testing
 
@@ -826,3 +826,84 @@ python -m pytest tests/selenium -q
 All 93 Selenium tests passed in a single combined execution, successfully verifying the integration of both team members' Selenium tests, Page Objects and shared fixtures.
 
 The Selenium implementation and regression testing are complete. Pull request review, module suite runners and CI integration remain pending.
+## 11. Module Suite Runners
+
+**Branch:** `zohaib-Suites`
+
+### Objective
+
+The module suite runners provide a unified execution mechanism for pytest and Selenium tests belonging to individual application modules.
+
+### Implementation Files
+
+| Module | Suite Runner |
+|---|---|
+| Authentication | `tests/suites/suites_auth_zohaib.py` |
+| My Tickets | `tests/suites/suites_tickets_zohaib.py` |
+| Administration | `tests/suites/suites_admin_zohaib.py` |
+
+### Implementation Features
+
+- Module-specific test execution.
+- Integration of pytest and Selenium tests.
+- Reuse of existing pytest configuration.
+- Absolute path resolution using pathlib.
+- Support for additional command-line arguments.
+- Propagation of pytest exit codes.
+- Compatibility with continuous integration workflows.
+- Consistent implementation structure across both team members.
+- No duplication of existing test cases.
+
+### Execution Commands
+
+**Authentication Suite**
+
+```powershell
+python tests/suites/suites_auth_zohaib.py -v
+```
+
+**My Tickets Suite**
+
+```powershell
+python tests/suites/suites_tickets_zohaib.py -v
+```
+
+**Administration Suite**
+
+```powershell
+python tests/suites/suites_admin_zohaib.py -v
+```
+
+### Suite Execution Results
+
+| Module | Pytest | Selenium | Total |
+|---|---:|---:|---:|
+| Authentication | 24 | 14 | 38 |
+| My Tickets | 35 | 15 | 50 |
+| Administration | 115 | 24 | 139 |
+| Total | 174 | 53 | 227 |
+
+All three module suite executions completed successfully.
+
+### Final Implementation Status
+
+| Module | Pytest | Selenium | POM | Suite Runner |
+|---|---|---|---|---|
+| Authentication | Completed | Completed | Completed | Completed |
+| My Tickets | Completed | Completed | Completed | Completed |
+| Administration | Completed | Completed | Completed | Completed |
+
+### Individual Contribution Summary
+
+- 174 pytest test cases.
+- 53 Selenium test cases.
+- 227 total test cases.
+- Three pytest test files.
+- Three Selenium test files.
+- Three reusable Page Object classes.
+- Three module suite runners.
+- Individual and combined regression testing.
+- Comprehensive testing documentation.
+- Combined team service and data layer coverage of 99%.
+
+All assigned module implementations are complete. Suite pull request review, continuous integration and final project verification remain pending.
