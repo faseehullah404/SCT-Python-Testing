@@ -15,6 +15,9 @@
 | Administration | Pending | Pending | Pending |
 | My Tickets | Completed | Pending | Pending |
 | Administration | Completed | Pending | Pending |
+| Authentication | Completed | Completed | Pending |
+| My Tickets | Completed | Completed | Pending |
+| Administration | Completed | Completed | Pending |
 
 ## 1. Authentication — Pytest Testing
 
@@ -346,3 +349,480 @@ python -m pytest tests/pytest -v
 ```powershell
 python -m pytest tests/pytest --cov=sct.services --cov=sct.data --cov-branch --cov-report=term-missing
 ```
+## 6. Authentication — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #4
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_auth_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_auth_page_zohaib.py`
+
+### Tested Functionality
+
+- Successful regular user login.
+- Successful administrator login.
+- Role-based redirects and navigation visibility.
+- Successful logout and restoration of guest navigation.
+- Incorrect passwords and unknown email addresses.
+- Password case sensitivity and additional whitespace.
+- Required email and password fields.
+- Invalid email format validation.
+- Email case and whitespace normalization.
+- Recovery after unsuccessful login.
+- Successful login after logout.
+
+### Page Object Model
+
+The `LoginPage` class separates browser interactions from test assertions and provides reusable locators and methods for authentication workflows.
+
+Reusable methods include:
+
+- `open()`
+- `fill_form()`
+- `submit()`
+- `login()`
+- `logout()`
+- `wait_for_path()`
+- `error_message()`
+- `greeting()`
+- `field_validation_message()`
+- Navigation visibility methods.
+
+Explicit waits are implemented using Selenium WebDriverWait and expected conditions. No hardcoded sleep delays are used.
+
+### Fixtures
+
+The implementation reuses the project's existing Selenium fixtures:
+
+- `app`: Flask application with an isolated temporary SQLite database.
+- `base_url`: Local Flask test server.
+- `browser`: Headless Chrome WebDriver.
+
+Module-specific fixtures:
+
+- `auth_users`: Creates regular user and administrator test accounts.
+- `login_page`: Provides a reusable LoginPage instance.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- Client-side validation testing.
+- Server-side validation testing.
+- Role-based authorization testing.
+- State transition testing.
+- Error recovery testing.
+- Page Object Model.
+- Explicit waits and reusable locators.
+- Visible UI outcome assertions.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Successful login and logout | 3 |
+| Invalid credentials | 4 |
+| Browser-side validation | 3 |
+| Email normalization | 2 |
+| Login recovery | 1 |
+| Session lifecycle | 1 |
+| Total | 14 |
+
+- Passed: 14
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 174.47 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_auth_zohaib.py -v
+```
+
+### Combined Authentication Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 24 | 0 |
+| Selenium | 14 | 0 |
+| Total | 38 | 0 |
+
+Authentication pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+No modifications to the original application logic or shared Selenium fixtures were required.
+## 7. My Tickets — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #5
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_tickets_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_tickets_page_zohaib.py`
+
+### Tested Functionality
+
+- Display of owned tickets with correct ticket code, fare, seats and route details.
+- Prevention of other users' ticket visibility.
+- Empty state for accounts without bookings.
+- Redirection of unauthenticated users to the login page.
+- Successful ticket modification.
+- Seat capacity boundary validation.
+- Automatic fare recalculation.
+- Rejection of excessive seat requests.
+- Browser-side validation of zero and empty seat inputs.
+- Closing the edit modal without saving changes.
+- Accepting and dismissing cancellation confirmation dialogs.
+- Successful ticket cancellation.
+- Persistence of changes after page reload.
+- Preservation of other users' tickets after cancellation.
+
+### Boundary Value Analysis
+
+The test fixture uses a bus with a capacity of five seats. The authenticated user initially holds two seats, while another user holds one seat. Therefore, the maximum permitted seat count for the authenticated user's ticket is four.
+
+| Seat Input | Boundary | Expected Result |
+|---|---|---|
+| 0 | Minimum - 1 | Rejected |
+| 1 | Minimum | Accepted |
+| 2 | Minimum + 1 | Accepted |
+| 3 | Maximum - 1 | Accepted |
+| 4 | Maximum | Accepted |
+| 5 | Maximum + 1 | Rejected |
+| Empty | Invalid input | Rejected |
+
+All accepted seat modifications verify the corresponding recalculated fare.
+
+### Page Object Model
+
+The `TicketsPage` class encapsulates ticket-related browser interactions, reusable locators, modal handling, confirmation dialogs and explicit waits.
+
+The existing `LoginPage` is reused for authentication workflows, avoiding duplicate login automation.
+
+Reusable operations include:
+
+- Opening the My Tickets page.
+- Retrieving ticket details and ticket counts.
+- Checking ticket visibility.
+- Opening and closing edit modals.
+- Updating seat quantities.
+- Retrieving validation and notification messages.
+- Handling JavaScript confirmation dialogs.
+- Waiting for cancelled tickets to disappear.
+
+Browser interactions are separated from test assertions.
+
+### Fixtures
+
+Existing shared fixtures:
+
+- `app`
+- `base_url`
+- `browser`
+
+Module-specific fixtures:
+
+- `ticket_users`: Creates test accounts, transport records, schedules and tickets in the temporary database.
+- `login_page`: Provides the reusable LoginPage instance.
+- `tickets_page`: Provides the TicketsPage instance.
+- `signed_in_tickets_page`: Authenticates the test user and opens the My Tickets page.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Boundary Value Analysis (BVA).
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- Client-side and server-side validation.
+- Authentication and access control testing.
+- Data integrity and isolation testing.
+- State transition testing.
+- Confirmation dialog testing.
+- Page Object Model and explicit waits.
+- Visible UI outcome assertions.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Ticket display and access | 4 |
+| Valid seat modifications | 4 |
+| Excess capacity rejection | 1 |
+| Browser-side validation | 2 |
+| Close editing without saving | 1 |
+| Cancellation confirmation | 2 |
+| Cancellation isolation | 1 |
+| Total | 15 |
+
+- Passed: 15
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 128.68 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_tickets_zohaib.py -v
+```
+
+### Combined My Tickets Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 35 | 0 |
+| Selenium | 15 | 0 |
+| Total | 50 | 0 |
+
+My Tickets pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+No modifications to the original application logic or shared Selenium fixtures were required.
+
+## 8. Administration — Selenium and Page Object Model
+
+**Branch:** `zohaib-Selenuim`
+
+**GitHub Issue:** #6
+
+### Implementation Files
+
+- Selenium tests: `tests/selenium/selenuim_admin_zohaib.py`
+- Page Object: `tests/selenium/pages/selenuim_admin_page_zohaib.py`
+
+### Part A — Access Control and Navigation
+
+- Guest redirection to the login page.
+- Unauthorized access denial for regular users.
+- Successful administrator dashboard access.
+- Navigation across all seven administration panels.
+- Revocation of administrator access after logout.
+
+### Part B — Route Management
+
+- Creation of valid routes.
+- Rejection of identical start and destination stations.
+- Modification of existing routes.
+- Route activation and deactivation.
+- Route deletion through confirmation dialogs.
+- Verification of persisted changes after page reload.
+
+### Part C — Fare Management
+
+- Creation of valid pricing rules.
+- Minimum and maximum fare boundary testing.
+- Browser-side validation of out-of-range fare values.
+- Modification of existing pricing rules.
+- Deletion of pricing rules.
+- Preservation of existing records after invalid operations.
+
+### Fare Boundary Value Analysis
+
+| Input | Boundary | Expected Result |
+|---|---|---|
+| -0.01 | Below minimum | Rejected |
+| 0 | Minimum | Accepted |
+| 0.01 | Above minimum | Accepted |
+| 99999999.99 | Maximum | Accepted |
+| 100000000.00 | Above maximum | Rejected |
+
+### Part D — Schedule Management
+
+- Creation of valid bus schedules.
+- Creation of valid train schedules.
+- Rejection of equal departure and arrival times.
+- Rejection of arrival times before departure.
+- Rejection of route and station mismatches.
+- Browser-side validation of zero distance.
+- Modification of existing schedules.
+- Schedule deletion and persistence verification.
+
+### Page Object Model
+
+The `AdminPage` class encapsulates administration dashboard interactions, reusable locators, form operations, modal handling, confirmation dialogs and explicit waits.
+
+Reusable operations include:
+
+- Dashboard navigation and panel visibility.
+- Generic form identification and submission.
+- Dropdown and numerical field interactions.
+- Datetime field population.
+- Record creation, modification and deletion.
+- Table data retrieval.
+- Browser validation message retrieval.
+- Success and error notification retrieval.
+- Confirmation dialog handling.
+
+The existing `LoginPage` is reused for authentication and authorization workflows.
+
+Datetime fields are populated using JavaScript to avoid browser locale dependencies. Form submission uses normal Selenium clicks and retains application validation.
+
+### Fixtures
+
+Existing shared fixtures:
+
+- `app`
+- `base_url`
+- `browser`
+
+Module-specific fixtures:
+
+- `admin_users`
+- `login_page`
+- `admin_page`
+- `signed_in_admin_page`
+- `route_records`
+- `routes_page`
+- `price_records`
+- `prices_page`
+- `schedule_records`
+- `schedules_page`
+- `schedule_data`
+
+Fixtures provide isolated test data and reusable setup operations.
+
+### Testing Techniques
+
+- Positive and negative testing.
+- Boundary Value Analysis (BVA).
+- Equivalence Class Partitioning (ECP).
+- Parameterized testing.
+- CRUD testing.
+- Authentication and authorization testing.
+- State transition testing.
+- Client-side and server-side validation.
+- Data integrity and persistence testing.
+- Confirmation dialog testing.
+- Regression testing.
+- Page Object Model and explicit waits.
+- Reusable fixtures and visible UI assertions.
+
+### Defect Identification and Resolution
+
+During administration logout testing, Selenium encountered an `ElementClickInterceptedException` because the logout button could not be clicked at its current viewport position.
+
+The reusable `LoginPage.logout()` method was updated to scroll the button into view before performing a normal Selenium click.
+
+After applying the fix:
+
+- The previously failing test passed.
+- All 34 existing Selenium tests across Authentication, My Tickets and Administration Part A passed.
+- Regression execution time: 218.54 seconds.
+- No original application logic was modified.
+
+### Test Execution Results
+
+| Category | Passed |
+|---|---:|
+| Access control and navigation | 5 |
+| Route Management | 4 |
+| Fare Management | 7 |
+| Schedule Management | 8 |
+| Total | 24 |
+
+- Passed: 24
+- Failed: 0
+- Skipped: 0
+- Pass rate: 100%
+- Execution time: 150.14 seconds
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium/selenuim_admin_zohaib.py -v
+```
+
+### Combined Administration Results
+
+| Testing Type | Passed | Failed |
+|---|---:|---:|
+| Pytest | 115 | 0 |
+| Selenium | 24 | 0 |
+| Total | 139 | 0 |
+
+Administration pytest and Selenium implementations are complete. The module suite runner remains pending.
+
+The Selenium implementation covers representative administration CRUD workflows, while the pytest implementation provides broader business logic coverage.
+
+## 9. Selenium Implementation Summary
+
+All three assigned modules have completed Selenium and Page Object Model implementations.
+
+| Module | Pytest | Selenium | Total |
+|---|---:|---:|---:|
+| Authentication | 24 | 14 | 38 |
+| My Tickets | 35 | 15 | 50 |
+| Administration | 115 | 24 | 139 |
+| Total | 174 | 53 | 227 |
+
+### Implementation Achievements
+
+- Three modular Selenium test files.
+- Three reusable Page Object classes.
+- 53 successfully executed Selenium test cases.
+- Reusable authentication workflows across modules.
+- Isolated temporary SQLite databases.
+- Shared browser and application fixtures.
+- Explicit waits without hardcoded sleep delays.
+- Positive, negative and boundary value testing.
+- Visible UI outcome assertions.
+- Successful identification and resolution of a Selenium interaction issue.
+- No modifications to the original application logic.
+
+All 227 test cases have passed in their respective module executions.
+
+Final combined Selenium regression testing, pull request review, module suite runners and CI integration remain pending.
+## 10. Combined Selenium Regression Testing
+
+The complete Selenium test suite was executed to verify the integration of both team members' contributions.
+
+### Test Distribution
+
+| Contributor | Module | Tests Passed |
+|---|---|---:|
+| Faseeh | Signup, Schedules and Booking | 40 |
+| Zohaib | Authentication | 14 |
+| Zohaib | My Tickets | 15 |
+| Zohaib | Administration | 24 |
+| Total | All six modules | 93 |
+
+### Initial Execution and Error Investigation
+
+The initial combined execution resulted in 92 passed tests and one setup error.
+
+The affected test was:
+
+`test_signup_accepts_name_at_or_below_limit[120]`
+
+The error was a Selenium Chrome renderer timeout during page navigation. The Flask server returned HTTP 200, but browser navigation did not complete within the configured timeout.
+
+The affected test was executed independently and passed in 7.12 seconds. No source code or shared fixture modifications were required. The exact cause of the intermittent timeout was not conclusively established.
+
+### Final Regression Results
+
+| Metric | Result |
+|---|---:|
+| Total tests | 93 |
+| Passed | 93 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Pass rate | 100% |
+| Execution time | 591.41 seconds |
+
+### Execution Command
+
+```powershell
+python -m pytest tests/selenium -q
+```
+
+### Final Result
+
+All 93 Selenium tests passed in a single combined execution, successfully verifying the integration of both team members' Selenium tests, Page Objects and shared fixtures.
+
+The Selenium implementation and regression testing are complete. Pull request review, module suite runners and CI integration remain pending.
