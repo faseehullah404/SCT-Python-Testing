@@ -907,3 +907,60 @@ All three module suite executions completed successfully.
 - Combined team service and data layer coverage of 99%.
 
 All assigned module implementations are complete. Suite pull request review, continuous integration and final project verification remain pending.
+## 12. GitHub Actions — Continuous Integration
+
+**Branch:** `zohaib-CI`
+
+### Implementation Files
+
+- `.github/workflows/ci.yml`
+- `requirements-dev.txt`
+
+### CI Features
+
+- Automatic test execution on Git pushes.
+- Automatic test execution on pull requests.
+- Automatic execution after merging into main.
+- Manual workflow execution support.
+- Automated Python environment setup.
+- Installation of application and testing dependencies.
+- Pytest execution with branch coverage reporting.
+- Headless Selenium browser testing.
+- Automatic failure detection through process exit codes.
+
+### CI Environment
+
+| Component | Configuration |
+|---|---|
+| Runner | Ubuntu 24.04 |
+| Python | 3.14 |
+| Testing framework | pytest |
+| Browser automation | Selenium WebDriver |
+| Browser | Headless Google Chrome |
+| Coverage | pytest-cov |
+
+### Initial Execution and Error Investigation
+
+The initial CI execution encountered one Selenium setup timeout in the Administration fare management test:
+
+`test_admin_creates_valid_price[above-minimum]`
+
+The initial Selenium execution resulted in 92 passed tests and one setup error.
+
+The workflow was executed again successfully without modifying the application logic, skipping tests or suppressing errors.
+
+The exact cause of the intermittent timeout was not conclusively established.
+
+### Test Suite Distribution
+
+| Testing Type | Test Cases |
+|---|---:|
+| Pytest | 303 |
+| Selenium | 93 |
+| Total | 396 |
+
+### Final Status
+
+The GitHub Actions workflow was successfully executed.
+
+The initial CI implementation is complete. Automated report artifacts, additional CI improvements and final integration verification will be completed collaboratively.
